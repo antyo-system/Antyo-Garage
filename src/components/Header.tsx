@@ -1,11 +1,14 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { ChevronDown } from 'lucide-react'
 
 export default function Header(){
   const { user, isAuthenticated, signOut } = useAuth()
   const navigate = useNavigate()
   const [showDropdown, setShowDropdown] = useState(false)
+  const [showLayananDropdown, setShowLayananDropdown] = useState(false)
+  const [showBisnisDropdown, setShowBisnisDropdown] = useState(false)
 
   const handleLogout = async () => {
     await signOut()
@@ -20,9 +23,63 @@ export default function Header(){
         <nav className="space-x-4 text-sm text-gray-600 flex items-center">
           <Link to="/" className="hover:text-gray-900">Home</Link>
           <Link to="/services" className="hover:text-gray-900 font-medium text-blue-600">Reservasi</Link>
+          
+          {/* Layanan Dropdown */}
+          <div className="relative group">
+            <button
+              onMouseEnter={() => setShowLayananDropdown(true)}
+              onMouseLeave={() => setShowLayananDropdown(false)}
+              className="hover:text-gray-900 flex items-center gap-1 py-2"
+            >
+              Layanan
+              <ChevronDown size={16} className={`transition-transform ${showLayananDropdown ? 'rotate-180' : ''}`} />
+            </button>
+            {showLayananDropdown && (
+              <div
+                onMouseEnter={() => setShowLayananDropdown(true)}
+                onMouseLeave={() => setShowLayananDropdown(false)}
+                className="absolute left-0 mt-0 w-40 bg-white rounded-lg shadow-lg border border-gray-200 z-50"
+              >
+                <Link to="/produk" className="block px-4 py-2 text-gray-700 hover:bg-blue-50">
+                  Produk
+                </Link>
+                <Link to="/training" className="block px-4 py-2 text-gray-700 hover:bg-blue-50">
+                  Training
+                </Link>
+              </div>
+            )}
+          </div>
+
           <Link to="/gallery" className="hover:text-gray-900">Blog & Galeri</Link>
-          <Link to="/about" className="hover:text-gray-900">About</Link>
-          <Link to="/contact" className="hover:text-gray-900">Contact</Link>
+          
+          {/* Bisnis Dropdown */}
+          <div className="relative group">
+            <button
+              onMouseEnter={() => setShowBisnisDropdown(true)}
+              onMouseLeave={() => setShowBisnisDropdown(false)}
+              className="hover:text-gray-900 flex items-center gap-1 py-2"
+            >
+              Bisnis
+              <ChevronDown size={16} className={`transition-transform ${showBisnisDropdown ? 'rotate-180' : ''}`} />
+            </button>
+            {showBisnisDropdown && (
+              <div
+                onMouseEnter={() => setShowBisnisDropdown(true)}
+                onMouseLeave={() => setShowBisnisDropdown(false)}
+                className="absolute left-0 mt-0 w-40 bg-white rounded-lg shadow-lg border border-gray-200 z-50"
+              >
+                <Link to="/franchise" className="block px-4 py-2 text-gray-700 hover:bg-blue-50">
+                  Franchise
+                </Link>
+                <Link to="/about" className="block px-4 py-2 text-gray-700 hover:bg-blue-50">
+                  About
+                </Link>
+                <Link to="/contact" className="block px-4 py-2 text-gray-700 hover:bg-blue-50">
+                  Contact
+                </Link>
+              </div>
+            )}
+          </div>
           
           {/* Auth Section */}
           {isAuthenticated && user ? (

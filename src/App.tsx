@@ -12,6 +12,9 @@ import Contact from './pages/Contact'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import PaymentStatus from './pages/PaymentStatus'
+import Franchise from './pages/Franchise'
+import Product from './pages/Product'
+import Training from './pages/Training'
 
 // Error Boundary Component
 class ErrorBoundary extends React.Component<{children: React.ReactNode}, {hasError: boolean, error: any}> {
@@ -59,6 +62,9 @@ export default function App(){
                 <Route path="/booking" element={<Booking/>} />
                 <Route path="/payment-status" element={<PaymentStatus/>} />
                 <Route path="/gallery" element={<Gallery/>} />
+                <Route path="/produk" element={<Product/>} />
+                <Route path="/training" element={<Training/>} />
+                <Route path="/franchise" element={<Franchise/>} />
                 <Route path="/about" element={<About/>} />
                 <Route path="/contact" element={<Contact/>} />
                 <Route path="/login" element={<Login/>} />
