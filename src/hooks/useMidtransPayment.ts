@@ -48,7 +48,8 @@ export function useMidtransPayment({ serverUrl = '' }: UseMidtransPaymentProps =
 
     try {
       // Step 1: Request Snap Token dari backend
-      const response = await fetch(`${serverUrl}/api/create-transaction`, {
+      const apiUrl = serverUrl ? `${serverUrl}/api/create-transaction` : '/api/create-transaction';
+      const response = await fetch(apiUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
