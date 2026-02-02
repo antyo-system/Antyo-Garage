@@ -220,10 +220,24 @@ const Home = () => {
                 <div className="md:flex md:items-center md:gap-8">
                   <img src="https://images.unsplash.com/photo-1511920170033-f8396924c348" className="w-full md:w-1/2 h-56 md:h-48 object-cover rounded-xl" />
                   <div className="mt-4 md:mt-0 md:w-1/2">
-                    <h3 className="text-2xl font-bold">Cafe</h3>
+                    <h3 className="text-2xl font-bold">Cafe Nyaman</h3>
                     <p className="mt-2 text-gray-600">Nikmati secangkir kopi sambil menunggu mobil dicuci. Menu kopi, minuman ringan, dan cemilan tersedia.</p>
+                    <div className="mt-6 grid grid-cols-2 gap-3 mb-6">
+                      <div className="rounded-lg overflow-hidden shadow bg-gray-100 h-20 flex items-center justify-center">
+                        <span className="text-gray-400 text-sm">☕ Kopi Premium</span>
+                      </div>
+                      <div className="rounded-lg overflow-hidden shadow bg-gray-100 h-20 flex items-center justify-center">
+                        <span className="text-gray-400 text-sm">🍵 Minuman Segar</span>
+                      </div>
+                      <div className="rounded-lg overflow-hidden shadow bg-gray-100 h-20 flex items-center justify-center">
+                        <span className="text-gray-400 text-sm">🍪 Cemilan Lezat</span>
+                      </div>
+                      <div className="rounded-lg overflow-hidden shadow bg-gray-100 h-20 flex items-center justify-center">
+                        <span className="text-gray-400 text-sm">🧋 Drinks Trends</span>
+                      </div>
+                    </div>
                     <div className="mt-4">
-                      <a href="/cafe" className="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-full">Lihat Menu Cafe</a>
+                      <button className="bg-orange-500 hover:bg-orange-600 text-white px-6 py-2 rounded-full font-semibold">Pesan Menu</button>
                     </div>
                   </div>
                 </div>
@@ -234,15 +248,27 @@ const Home = () => {
                 <div className="md:flex md:items-center md:gap-8">
                   <div className="mt-4 md:mt-0 md:w-1/2">
                     <h3 className="text-2xl font-bold">Etalase Produk</h3>
-                    <p className="mt-2 text-gray-600">Berbagai produk perawatan & aksesoris: shampoo, lap microfiber, pewangi, dan lainnya.</p>
-                    <div className="mt-4 grid grid-cols-2 gap-3">
-                      <div className="rounded-xl overflow-hidden shadow"><img src="https://images.unsplash.com/photo-1612197521880-4f55f9c2d6a9" className="w-full h-24 object-cover"/></div>
-                      <div className="rounded-xl overflow-hidden shadow"><img src="https://images.unsplash.com/photo-1587825140708-2d6a3f9f9f0b" className="w-full h-24 object-cover"/></div>
-                      <div className="rounded-xl overflow-hidden shadow"><img src="https://images.unsplash.com/photo-1581608733682-6f2e3c8d8a4b" className="w-full h-24 object-cover"/></div>
-                      <div className="rounded-xl overflow-hidden shadow"><img src="https://images.unsplash.com/photo-1503602642458-232111445657" className="w-full h-24 object-cover"/></div>
+                    <p className="mt-2 text-gray-600">Berbagai produk perawatan & aksesoris: shampoo, coating, lap microfiber, pewangi, dan lainnya.</p>
+                    <div className="mt-6 grid grid-cols-2 gap-3 mb-6">
+                      <div className="rounded-lg overflow-hidden shadow bg-gradient-to-br from-blue-100 to-blue-200 h-20 flex flex-col items-center justify-center">
+                        <span className="text-blue-800 text-xs font-bold">🧴 Shampoo</span>
+                        <span className="text-blue-600 text-xs">Premium Quality</span>
+                      </div>
+                      <div className="rounded-lg overflow-hidden shadow bg-gradient-to-br from-purple-100 to-purple-200 h-20 flex flex-col items-center justify-center">
+                        <span className="text-purple-800 text-xs font-bold">✨ Coating</span>
+                        <span className="text-purple-600 text-xs">Nano Protection</span>
+                      </div>
+                      <div className="rounded-lg overflow-hidden shadow bg-gradient-to-br from-orange-100 to-orange-200 h-20 flex flex-col items-center justify-center">
+                        <span className="text-orange-800 text-xs font-bold">🧻 Microfiber</span>
+                        <span className="text-orange-600 text-xs">5 Pieces Set</span>
+                      </div>
+                      <div className="rounded-lg overflow-hidden shadow bg-gradient-to-br from-green-100 to-green-200 h-20 flex flex-col items-center justify-center">
+                        <span className="text-green-800 text-xs font-bold">🌸 Pewangi</span>
+                        <span className="text-green-600 text-xs">Fresh Aroma</span>
+                      </div>
                     </div>
                     <div className="mt-4">
-                      <a href="/products" className="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-full">Lihat Produk</a>
+                      <button onClick={() => navigate('/produk')} className="bg-orange-500 hover:bg-orange-600 text-white px-6 py-2 rounded-full font-semibold">Lihat Semua Produk</button>
                     </div>
                   </div>
 
@@ -252,16 +278,21 @@ const Home = () => {
             </div>
           </div>
 
-          {/* Indicators */}
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
-            {[0,1].map((i) => (
+          {/* Indicators & Navigation */}
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 items-center">
+            {[0, 1].map((i) => (
               <button
                 key={i}
                 onClick={() => setCarouselIndex(i)}
-                className={`carousel-indicator w-3 h-3 rounded-full ${carouselIndex === i ? 'bg-orange-500' : 'bg-gray-300'}`}
+                className={`carousel-indicator w-3 h-3 rounded-full transition-all ${carouselIndex === i ? 'bg-orange-500 w-8' : 'bg-gray-300'}`}
                 aria-label={`slide-${i + 1}`}
               />
             ))}
+          </div>
+
+          {/* Swipe Instructions */}
+          <div className="text-center mt-6 text-xs text-gray-500">
+            ← Geser atau klik untuk melihat Cafe & Produk →
           </div>
         </div>
       </section>
