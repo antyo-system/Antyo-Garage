@@ -20,7 +20,7 @@ export default function Header(){
         <nav className="space-x-4 text-sm text-gray-600 flex items-center">
           <Link to="/" className="hover:text-gray-900">Home</Link>
           <Link to="/services" className="hover:text-gray-900 font-medium text-blue-600">Reservasi</Link>
-          <Link to="/gallery" className="hover:text-gray-900">Gallery</Link>
+          <Link to="/gallery" className="hover:text-gray-900">Blog & Galeri</Link>
           <Link to="/about" className="hover:text-gray-900">About</Link>
           <Link to="/contact" className="hover:text-gray-900">Contact</Link>
           
