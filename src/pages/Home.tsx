@@ -6,6 +6,9 @@ import BeforeAfterSlider from '../components/BeforeAfterSlider'
 
 const mkotor = new URL('../assets/mkotor.png', import.meta.url).href
 const mbersih = new URL('../assets/mbersih.png', import.meta.url).href
+const carwashFoggingImg = new URL('../assets/services/carwash and fogging.jpg', import.meta.url).href
+const nanoBurnImg = new URL('../assets/services/nano burn.jpeg', import.meta.url).href
+const serviceAcImg = new URL('../assets/services/service ac mobil.jfif', import.meta.url).href
 
 const Home = () => {
   const [carouselIndex, setCarouselIndex] = useState(0)
@@ -14,9 +17,9 @@ const Home = () => {
   const navigate = useNavigate()
 
   const services = [
-    { name: 'Smart Wash', slug: 'smart-wash', img: 'https://images.unsplash.com/photo-1617814075556-3c7c8cfd81c9', preview: 'https://images.unsplash.com/photo-1493238792000-8113da705763?auto=format&fit=crop&w=1200&q=60', short: 'Cuci cepat & rapi untuk eksterior kendaraan.' },
-    { name: 'Washing Interior', slug: 'washing-interior', img: 'https://images.unsplash.com/photo-1529333166437-7750a6dd5a70', preview: 'https://images.unsplash.com/photo-1547045662-4b61da4f6fdd?auto=format&fit=crop&w=1200&q=60', short: 'Deep-clean interior: vacuum, shampoo, & detailing.' },
-    { name: 'Service AC', slug: 'service-ac', img: 'https://images.unsplash.com/photo-1581578017245-5d2db2f27f45', preview: 'https://images.unsplash.com/photo-1582719478250-7f8c2a7d3fe8?auto=format&fit=crop&w=1200&q=60', short: 'Pembersihan & pengecekan AC untuk performa optimal.' },
+    { name: 'Carwash + Fogging', slug: 'carwash-fogging', img: carwashFoggingImg, preview: carwashFoggingImg, short: 'Paket cuci mobil lengkap dengan fogging disinfektan.' },
+    { name: 'Service AC Mobil', slug: 'service-ac-mobil', img: serviceAcImg, preview: serviceAcImg, short: 'Pembersihan & pengecekan AC untuk performa optimal.' },
+    { name: 'Nano Burn', slug: 'nano-burn', img: nanoBurnImg, preview: nanoBurnImg, short: 'Nano coating protection untuk kilau & daya tahan maksimal.' },
   ]
 
   useEffect(() => {
@@ -164,16 +167,6 @@ const Home = () => {
         </div>
       </section>
 
-      {/* TRUST VISUAL - HASIL KERJA */}
-      <section className="max-w-7xl mx-auto px-6 py-20 gsap-section">
-        <h2 className="text-4xl font-bold text-center mb-8">Hasil Kerja</h2>
-        <p className="text-center text-gray-600 max-w-2xl mx-auto mb-8">Lihat contoh hasil cuci dan detailing kami — sebelum dan sesudah.</p>
-        <div className="grid md:grid-cols-2 gap-6">
-          <BeforeAfterSlider before={mkotor} after={mbersih} title="Depan Mobil" start={35} />
-          <BeforeAfterSlider before={mkotor} after={mbersih} title="Interior" start={60} />
-        </div>
-      </section>
-
       {/* SERVICES CARD */}
       <section className="max-w-7xl mx-auto px-6 py-20 gsap-section">
         <div className="grid md:grid-cols-3 gap-6">
@@ -184,8 +177,8 @@ const Home = () => {
               tabIndex={0}
               role="button"
               aria-label={`Layanan ${s.name}`}
-              onClick={() => navigate(`/services/${s.slug}`, { state: { service: s } })}
-              onKeyDown={(e) => (e.key === 'Enter' ? navigate(`/services/${s.slug}`, { state: { service: s } }) : null)}
+              onClick={() => navigate(`/booking`, { state: { service: s } })}
+              onKeyDown={(e) => (e.key === 'Enter' ? navigate(`/booking`, { state: { service: s } }) : null)}
             >
               <img src={s.img} className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-300 ease-out" />
 
@@ -320,6 +313,61 @@ const Home = () => {
         </div>
         <div className="text-center mt-8">
           <a href="/booking" className="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-full font-semibold">Booking Sekarang</a>
+        </div>
+      </section>
+
+      {/* OUR HAPPY CLIENTS - CUSTOMER REVIEWS */}
+      <section className="py-20 gsap-section">
+        <div className="max-w-7xl mx-auto px-6">
+          <h2 className="text-4xl font-bold text-center mb-12">Our happy clients</h2>
+
+          {/* Reviews Grid */}
+          <div className="grid md:grid-cols-3 gap-8">
+            {[
+              {
+                name: 'James Robertson',
+                review: 'The attention to detail was incredible. My car looks brand new and the customer service was exceptional. Highly recommend!',
+                rating: 5,
+                image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=60'
+              },
+              {
+                name: 'Sarah Johnson',
+                review: 'Fantastic experience from start to finish. The team was professional and thorough. My car has never looked better!',
+                rating: 5,
+                image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=60'
+              },
+              {
+                name: 'Mike Miller',
+                review: 'Outstanding detailing service! They went above and beyond my expectations. Will definitely be coming back.',
+                rating: 5,
+                image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=60'
+              },
+            ].map((client, idx) => (
+              <div key={idx} className="bg-white p-8 rounded-lg">
+                {/* Rating Stars */}
+                <div className="flex gap-1 mb-4">
+                  {[...Array(client.rating)].map((_, i) => (
+                    <span key={i} className="text-yellow-400 text-lg">★</span>
+                  ))}
+                </div>
+
+                {/* Review Text */}
+                <p className="text-gray-700 mb-6 text-sm leading-relaxed">"{client.review}"</p>
+
+                {/* Client Info */}
+                <div className="flex items-center gap-3 pt-4">
+                  <img 
+                    src={client.image} 
+                    alt={client.name}
+                    className="w-12 h-12 rounded-full object-cover"
+                  />
+                  <div>
+                    <h4 className="font-semibold text-gray-900 text-sm">{client.name}</h4>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
