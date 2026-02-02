@@ -60,7 +60,7 @@ export default function BookingForm({ preSelectedService }: BookingFormProps){
   const [submitMessage, setSubmitMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null)
   
   const { createTransaction, isLoading: isPaymentLoading, error: paymentError, clearError: clearPaymentError } = useMidtransPayment({
-    serverUrl: 'http://localhost:5000'
+    serverUrl: process.env.NODE_ENV === 'production' ? '/api' : 'http://localhost:5000'
   })
 
   // Fetch services on mount
