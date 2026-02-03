@@ -134,10 +134,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const sb = getSupabase()
 
+      // Determine redirect URL based on environment
+      let redirectTo = window.location.origin + '/'
+      
+      // If in production (Vercel), use proper redirect
+      if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+        // Production: use current origin
+        redirectTo = window.location.origin + '/'
+      } else {
+        // Development: use localhost with current port
+        redirectTo = `http://localhost:${window.location.port}/`
+      }
+
       const { error } = await sb.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/`
+          redirectTo: redirectTo
         }
       })
 

@@ -61,7 +61,6 @@ Disable email confirmation dari Supabase karena kita pakai custom:
 1. Supabase Dashboard → **Authentication** → **Providers**
 2. **Email** provider → **Confirm email** → **Disable**
 
-## Testing
-1. Register user baru → cek email verification dari Resend
-2. Klik link verification → user status berubah jadi verified
-3. Login dengan Google → langsung masuk tanpa password
+## Production Deployment
+
+Setelah deploy ke production (Vercel), ikuti dokumentasi di [PRODUCTION_OAUTH_SETUP.md](PRODUCTION_OAUTH_SETUP.md) untuk update Google OAuth redirect URIs.
