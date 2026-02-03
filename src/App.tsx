@@ -18,6 +18,7 @@ import Training from './pages/Training'
 import ProtectedRoute from './components/ProtectedRoute'
 import DashboardUser from './pages/DashboardUser'
 import DashboardAdmin from './pages/DashboardAdmin'
+import VerifyEmail from './pages/VerifyEmail'
 
 // Error Boundary Component
 class ErrorBoundary extends React.Component<{children: React.ReactNode}, {hasError: boolean, error: any}> {
@@ -72,6 +73,7 @@ export default function App(){
                 <Route path="/contact" element={<Contact/>} />
                 <Route path="/login" element={<Login/>} />
                 <Route path="/register" element={<Register/>} />
+                <Route path="/verify-email" element={<VerifyEmail/>} />
                 
                 {/* Dashboard Routes */}
                 <Route path="/dashboard" element={<ProtectedRoute requiredRole="user"><DashboardUser /></ProtectedRoute>} />
