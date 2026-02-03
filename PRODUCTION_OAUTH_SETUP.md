@@ -17,22 +17,17 @@ Google OAuth perlu tahu redirect URI yang valid. Jika tidak dikonfigurasi dengan
 2. Pilih project Anda (IA Garage)
 3. Pergi ke **APIs & Services** → **Credentials**
 4. Klik OAuth Client ID yang sudah dibuat
-5. Update **Authorized redirect URIs** dengan SEMUA URL ini:
+5. Update **Authorized redirect URIs** dengan SEMUA URL ini (copy-paste persis):
 
 ```
 http://localhost:5173/
 http://localhost:5174/
 http://localhost:5175/
 http://localhost:3000/
-https://your-vercel-app.vercel.app/
-https://yourdomain.com/
+https://ia-garage.vercel.app/
+https://iagarage.id/
+https://www.iagarage.id/
 ```
-
-**Catatan:** Ganti `your-vercel-app` dengan actual domain Vercel Anda!
-
-Untuk cari domain Vercel:
-- Buka https://vercel.com/your-username/ia-garage
-- Domain akan terlihat di atas (misal: `ia-garage-seven.vercel.app`)
 
 6. Klik **Save**
 
@@ -117,11 +112,13 @@ npm run dev
 - [ ] Test login dengan Google di development
 - [ ] Verify email masuk ke inbox dengan Resend
 
-## Domain Vercel Anda
+## Domain Vercel Anda (IA Garage)
 
-**Ganti di semua step di atas:**
+✅ **Sudah dikonfigurasi:**
 ```
-https://ia-garage-seven.vercel.app/
+https://ia-garage.vercel.app/
+https://iagarage.id/
+https://www.iagarage.id/
 ```
 
-Cek di halaman Vercel project untuk domain yang sebenarnya!
+**Pastikan semua 3 domain sudah ditambahkan ke Google Cloud Console!**
