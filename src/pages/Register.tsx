@@ -1,13 +1,15 @@
 import React, { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { checkRateLimit } from '../lib/rateLimit'
 
 export default function Register() {
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
     password: '',
-    confirmPassword: ''
+    confirmPassword: '',
+    website: ''
   })
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -59,6 +61,19 @@ export default function Register() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+
+    // Honeypot bot check
+    if (formData.website) {
+      setError('Permintaan ditolak')
+      return
+    }
+
+    const rate = checkRateLimit('register', 3, 10 * 60 * 1000)
+    if (!rate.allowed) {
+      const seconds = Math.ceil(rate.retryAfterMs / 1000)
+      setError(`Terlalu banyak percobaan. Coba lagi dalam ${seconds} detik.`)
+      return
+    }
     
     const validationError = validateForm()
     if (validationError) {
@@ -138,6 +153,19 @@ export default function Register() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Honeypot (bot trap) */}
+          <div className="hidden">
+            <label htmlFor="website">Website</label>
+            <input
+              id="website"
+              name="website"
+              type="text"
+              value={formData.website}
+              onChange={handleChange}
+              autoComplete="off"
+              tabIndex={-1}
+            />
+          </div>
           {/* Full Name */}
           <div>
             <label htmlFor="fullName" className="block text-sm font-medium text-gray-700 mb-2">

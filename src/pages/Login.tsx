@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate, Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { checkRateLimit } from '../lib/rateLimit'
 
 export default function Login() {
   const [formData, setFormData] = useState({
     email: '',
-    password: ''
+    password: '',
+    website: ''
   })
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -41,6 +43,19 @@ export default function Login() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+
+    // Honeypot bot check
+    if (formData.website) {
+      setError('Permintaan ditolak')
+      return
+    }
+
+    const rate = checkRateLimit('login', 5, 10 * 60 * 1000)
+    if (!rate.allowed) {
+      const seconds = Math.ceil(rate.retryAfterMs / 1000)
+      setError(`Terlalu banyak percobaan. Coba lagi dalam ${seconds} detik.`)
+      return
+    }
 
     if (!formData.email.trim() || !formData.password) {
       setError('Email dan password tidak boleh kosong')
@@ -95,6 +110,19 @@ export default function Login() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Honeypot (bot trap) */}
+          <div className="hidden">
+            <label htmlFor="website">Website</label>
+            <input
+              id="website"
+              name="website"
+              type="text"
+              value={formData.website}
+              onChange={handleChange}
+              autoComplete="off"
+              tabIndex={-1}
+            />
+          </div>
           {/* Email */}
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">

@@ -31,18 +31,43 @@ https://www.iagarage.id/
 
 6. Klik **Save**
 
-### Langkah 2: Update Supabase OAuth
+### Langkah 2: Update Supabase Authentication URLs (PENTING!)
 
 1. Buka [Supabase Dashboard](https://app.supabase.com)
 2. Pilih project Anda
-3. Pergi ke **Authentication** → **Providers** → **Google**
-4. Pastikan **Client ID** dan **Client Secret** sudah benar
-5. Scroll ke bawah, cari **Redirect URI** (jika ada)
-6. Pastikan Redirect URI adalah:
-   - `https://your-project-ref.supabase.co/auth/v1/callback`
-7. Klik **Update**
+3. Pergi ke **Authentication** → **URL Configuration**
+4. Update field berikut:
 
-### Langkah 3: Kode Update
+   **Site URL:**
+   ```
+   https://iagarage.id
+   ```
+
+   **Redirect URLs** (Additional Redirect URLs) - Klik "Add URL" untuk setiap domain:
+   ```
+   https://iagarage.id/**
+   https://www.iagarage.id/**
+   https://ia-garage.vercel.app/**
+   http://localhost:5173/**
+   http://localhost:5174/**
+   http://localhost:5175/**
+   ```
+
+5. Klik **Save**
+
+**CRITICAL:** Jika tidak ada field "Additional Redirect URLs", coba:
+- Pergi ke **Authentication** → **Settings**
+- Cari section "Redirect URLs" atau "Additional Redirect URLs"
+- Tambahkan semua domain production dan development
+
+### Langkah 3: Update Supabase Google OAuth Provider
+
+1. Di Supabase Dashboard, pergi ke **Authentication** → **Providers** → **Google**
+2. Pastikan **Client ID** dan **Client Secret** sudah benar
+3. Pastikan provider **Enabled**
+4. Klik **Save**
+
+### Langkah 4: Kode Update
 
 ✅ **Sudah dilakukan** - AuthContext sudah di-update untuk auto-detect environment:
 
@@ -67,7 +92,32 @@ const signInWithGoogle = async () => {
 }
 ```
 
-### Langkah 4: Test
+### Langkah 4: Kode Update
+
+✅ **Sudah dilakukan** - AuthContext sudah di-update untuk auto-detect environment:
+
+```typescript
+const signInWithGoogle = async () => {
+  // Determine redirect URL based on environment
+  let redirectTo = window.location.origin + '/'
+  
+  // If in production (Vercel), use proper redirect
+  if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+    // Production: use current origin
+    redirectTo = window.location.origin + '/'
+  } else {
+    // Development: use localhost with current port
+    redirectTo = `http://localhost:${window.location.port}/`
+  }
+  
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: redirectTo }
+  })
+}
+```
+
+### Langkah 5: Test
 
 #### Development (Local)
 ```bash
