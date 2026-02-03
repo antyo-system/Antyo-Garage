@@ -119,7 +119,11 @@ const Home = () => {
       })
 
       // Initial subtle entrance for carousel slides (staggered)
-      gsap.from('.carousel-slide', { opacity: 0, y: 20, duration: 0.8, stagger: 0.12, ease: 'power2.out' })
+      // Note: Using try-catch to suppress warning if carousel-slide elements not found
+      const carouselSlides = pageRef.current?.querySelectorAll('.carousel-slide')
+      if (carouselSlides && carouselSlides.length > 0) {
+        gsap.from('.carousel-slide', { opacity: 0, y: 20, duration: 0.8, stagger: 0.12, ease: 'power2.out' })
+      }
 
       // Animate indicators when active using ScrollTrigger for visibility
       gsap.utils.toArray('.carousel-indicator').forEach((btn: any, i: number) => {

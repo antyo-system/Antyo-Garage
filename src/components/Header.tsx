@@ -105,6 +105,15 @@ export default function Header(){
                   </div>
                   <button
                     onClick={() => {
+                      navigate('/dashboard')
+                      setShowDropdown(false)
+                    }}
+                    className="w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-50 text-sm"
+                  >
+                    📊 Dashboard
+                  </button>
+                  <button
+                    onClick={() => {
                       navigate('/booking')
                       setShowDropdown(false)
                     }}

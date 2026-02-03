@@ -15,6 +15,9 @@ import PaymentStatus from './pages/PaymentStatus'
 import Franchise from './pages/Franchise'
 import Product from './pages/Product'
 import Training from './pages/Training'
+import ProtectedRoute from './components/ProtectedRoute'
+import DashboardUser from './pages/DashboardUser'
+import DashboardAdmin from './pages/DashboardAdmin'
 
 // Error Boundary Component
 class ErrorBoundary extends React.Component<{children: React.ReactNode}, {hasError: boolean, error: any}> {
@@ -51,7 +54,7 @@ class ErrorBoundary extends React.Component<{children: React.ReactNode}, {hasErr
 export default function App(){
   return (
     <ErrorBoundary>
-      <Router>
+      <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <AuthProvider>
           <div className="min-h-screen flex flex-col bg-gray-50">
             <Header />
@@ -69,6 +72,10 @@ export default function App(){
                 <Route path="/contact" element={<Contact/>} />
                 <Route path="/login" element={<Login/>} />
                 <Route path="/register" element={<Register/>} />
+                
+                {/* Dashboard Routes */}
+                <Route path="/dashboard" element={<ProtectedRoute><DashboardUser /></ProtectedRoute>} />
+                <Route path="/dashboard-admin" element={<ProtectedRoute><DashboardAdmin /></ProtectedRoute>} />
               </Routes>
             </main>
             <Footer />
