@@ -81,6 +81,12 @@ export default function Header(){
             )}
           </div>
           
+          {isAuthenticated && (
+            <Link to="/dashboard" className="hover:text-gray-900 font-medium text-blue-600">
+              Dashboard
+            </Link>
+          )}
+
           {/* Auth Section */}
           {isAuthenticated && user ? (
             <div className="relative ml-6">

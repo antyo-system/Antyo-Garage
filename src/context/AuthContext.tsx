@@ -4,6 +4,7 @@ import { supabase as supabaseClient } from '../lib/supabase'
 export interface AuthUser {
   id: string
   email: string
+  role?: 'admin' | 'user'
   user_metadata?: {
     full_name?: string
     phone?: string
@@ -42,7 +43,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           return
         }
 
-        const { data: { user: authUser } } = await supabaseClient.auth.getUser()
+        const sb = getSupabase()
+        const { data: { session } } = await sb.auth.getSession()
+        const authUser = session?.user
         
         if (authUser) {
           setUser({
@@ -62,7 +65,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     // Listen for auth state changes
     if (supabaseClient) {
-      const { data: { subscription } } = supabaseClient.auth.onAuthStateChange(
+      const sb = getSupabase()
+      const { data: { subscription } } = sb.auth.onAuthStateChange(
         async (_event, session) => {
           if (session?.user) {
             setUser({

@@ -74,8 +74,8 @@ export default function App(){
                 <Route path="/register" element={<Register/>} />
                 
                 {/* Dashboard Routes */}
-                <Route path="/dashboard" element={<ProtectedRoute><DashboardUser /></ProtectedRoute>} />
-                <Route path="/dashboard-admin" element={<ProtectedRoute><DashboardAdmin /></ProtectedRoute>} />
+                <Route path="/dashboard" element={<ProtectedRoute requiredRole="user"><DashboardUser /></ProtectedRoute>} />
+                <Route path="/dashboard-admin" element={<ProtectedRoute requiredRole="admin"><DashboardAdmin /></ProtectedRoute>} />
               </Routes>
             </main>
             <Footer />
