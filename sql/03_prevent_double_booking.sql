@@ -6,11 +6,17 @@
 -- ============================================================================
 -- 1. ADD CONSTRAINT UNTUK PREVENT DOUBLE BOOKING
 -- ============================================================================
--- Memastikan tidak ada 2 booking di waktu yang sama untuk service yang sama
--- Using composite UNIQUE on (service_id, time_slot_id) to prevent double bookings
+-- Memastikan tidak ada 2 booking aktif di waktu yang sama untuk service yang sama
+-- Gunakan partial UNIQUE INDEX (hanya non-cancelled) agar aman dengan data existing
 
-ALTER TABLE bookings 
-ADD CONSTRAINT unique_booking_per_slot UNIQUE (service_id, time_slot_id);
+ALTER TABLE bookings
+DROP CONSTRAINT IF EXISTS unique_booking_per_slot;
+
+DROP INDEX IF EXISTS unique_active_booking_per_slot_idx;
+
+CREATE UNIQUE INDEX IF NOT EXISTS unique_active_booking_per_slot_idx
+  ON bookings(service_id, time_slot_id)
+  WHERE booking_status != 'cancelled';
 
 -- ============================================================================
 -- 2. CREATE INDEX UNTUK FASTER TIME SLOT LOOKUPS
