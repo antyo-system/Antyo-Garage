@@ -80,7 +80,9 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE TRIGGER IF NOT EXISTS booking_status_update_trigger
+DROP TRIGGER IF EXISTS booking_status_update_trigger ON bookings;
+
+CREATE TRIGGER booking_status_update_trigger
   BEFORE UPDATE ON bookings
   FOR EACH ROW
   EXECUTE FUNCTION update_booking_status_timestamp();
