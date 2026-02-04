@@ -69,7 +69,7 @@ export default function Header(){
         <div className="flex items-center gap-3">
           <Link to="/" className="flex items-center gap-4">
             <img src={logo} alt="iagarage logo" className="w-14 h-14 object-contain" />
-            <span className="text-2xl font-bold lowercase">iagarage</span>
+            <span className="text-2xl font-bold ">ia Garage Carwash </span>
           </Link>
         </div>
 
