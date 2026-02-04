@@ -132,7 +132,7 @@ INSERT INTO categories (name, description, display_order) VALUES
 ('Paket Premium', 'Paket lengkap premium', 5),
 ('Poles Jamur Kaca', 'Layanan poles kaca anti jamur', 6),
 ('Nano Burn (Cuci Lampu)', 'Pembersihan lampu dengan nano coating', 7)
-ON CONFLICT (name) DO NOTHING;
+ON CONFLICT (name) DO UPDATE SET description = EXCLUDED.description, display_order = EXCLUDED.display_order;
 
 -- ============================================================================
 -- INSERT DATA AWAL - SERVICES (CARWASH + FOGGING)
@@ -153,7 +153,7 @@ INSERT INTO services (category_id, name, description, price, duration_minutes, v
 ((SELECT id FROM carwash_category), 'Cuci Motor Besar', 'Motor besar dengan fogging', 20000, 20, 'motor', 'large', 8),
 ((SELECT id FROM carwash_category), 'Cuci Motor Sport', 'Motor sport dengan fogging', 35000, 25, 'motor', 'sport', 9),
 ((SELECT id FROM carwash_category), 'Detailing Motor', 'Detailing profesional motor (mulai dari)', 500000, 120, 'motor', 'all', 10)
-ON CONFLICT (category_id, name) DO NOTHING;
+ON CONFLICT DO NOTHING;
 
 -- ============================================================================
 -- INSERT DATA AWAL - SERVICES (ADD-ON)
@@ -166,7 +166,7 @@ INSERT INTO services (category_id, name, description, price, duration_minutes, v
 ((SELECT id FROM addon_category), 'Car Washing Glass', 'Pembersihan kaca mobil profesional', 150000, 30, 'mobil', 1),
 ((SELECT id FROM addon_category), 'Car Washing Interior', 'Pembersihan interior mobil profesional', 200000, 45, 'mobil', 2),
 ((SELECT id FROM addon_category), 'Super Waxing Car', 'Waxing premium untuk mobil', 300000, 60, 'mobil', 3)
-ON CONFLICT (category_id, name) DO NOTHING;
+ON CONFLICT DO NOTHING;
 
 -- ============================================================================
 -- INSERT DATA AWAL - SERVICES (AC SERVICE)
@@ -180,7 +180,7 @@ INSERT INTO services (category_id, name, description, price, duration_minutes, v
 ((SELECT id FROM ac_category), 'Servis AC (Small)', 'Service AC mobil small/medium', 650000, 90, 'mobil', 2),
 ((SELECT id FROM ac_category), 'Servis AC (Medium)', 'Service AC mobil medium/large', 750000, 100, 'mobil', 3),
 ((SELECT id FROM ac_category), 'Servis AC (Large)', 'Service AC mobil large/minibus', 800000, 120, 'mobil', 4)
-ON CONFLICT (category_id, name) DO NOTHING;
+ON CONFLICT DO NOTHING;
 
 -- ============================================================================
 -- INSERT DATA AWAL - SERVICES (PAKET EKONOMIS)
@@ -193,7 +193,7 @@ INSERT INTO services (category_id, name, description, price, duration_minutes, v
 ((SELECT id FROM ekonomis_category), 'Paket Full (Small)', 'Paket lengkap untuk mobil small', 700000, 120, 'mobil', 'small_medium', 1),
 ((SELECT id FROM ekonomis_category), 'Paket Full (Medium)', 'Paket lengkap untuk mobil medium', 750000, 150, 'mobil', 'medium_large', 2),
 ((SELECT id FROM ekonomis_category), 'Paket Full (Large)', 'Paket lengkap untuk mobil large', 900000, 180, 'mobil', 'large', 3)
-ON CONFLICT (category_id, name) DO NOTHING;
+ON CONFLICT DO NOTHING;
 
 -- ============================================================================
 -- INSERT DATA AWAL - SERVICES (PAKET PREMIUM)
@@ -206,7 +206,7 @@ INSERT INTO services (category_id, name, description, price, duration_minutes, v
 ((SELECT id FROM premium_category), 'Paket Full (Small)', 'Paket premium lengkap untuk mobil small', 1900000, 180, 'mobil', 'small_medium', 1),
 ((SELECT id FROM premium_category), 'Paket Full (Medium)', 'Paket premium lengkap untuk mobil medium', 2300000, 210, 'mobil', 'medium_large', 2),
 ((SELECT id FROM premium_category), 'Paket Full (Large)', 'Paket premium lengkap untuk mobil large', 2500000, 240, 'mobil', 'large', 3)
-ON CONFLICT (category_id, name) DO NOTHING;
+ON CONFLICT DO NOTHING;
 
 -- ============================================================================
 -- INSERT DATA AWAL - SERVICES (POLES KACA)
@@ -219,7 +219,7 @@ INSERT INTO services (category_id, name, description, price, duration_minutes, v
 ((SELECT id FROM poles_category), 'Poles Kaca Small', 'Poles kaca anti jamur untuk mobil small', 200000, 45, 'mobil', 1),
 ((SELECT id FROM poles_category), 'Poles Kaca M/Large', 'Poles kaca anti jamur untuk mobil medium/large', 250000, 60, 'mobil', 2),
 ((SELECT id FROM poles_category), 'Poles Kaca Baret', 'Poles kaca dengan menggunakan baret', 450000, 90, 'mobil', 3)
-ON CONFLICT (category_id, name) DO NOTHING;
+ON CONFLICT DO NOTHING;
 
 -- ============================================================================
 -- INSERT DATA AWAL - SERVICES (NANO BURN)
@@ -232,7 +232,7 @@ INSERT INTO services (category_id, name, description, price, duration_minutes, v
 ((SELECT id FROM nano_category), 'Nano Burn Small', 'Cuci lampu dengan nano coating small', 400000, 60, 'mobil', 1),
 ((SELECT id FROM nano_category), 'Nano Burn Medium', 'Cuci lampu dengan nano coating medium', 450000, 75, 'mobil', 2),
 ((SELECT id FROM nano_category), 'Nano Burn Large', 'Cuci lampu dengan nano coating large', 500000, 90, 'mobil', 3)
-ON CONFLICT (category_id, name) DO NOTHING;
+ON CONFLICT DO NOTHING;
 
 -- ============================================================================
 -- INSERT DATA AWAL - OPERATING HOURS
@@ -247,8 +247,7 @@ INSERT INTO operating_hours (day_of_week, open_time, close_time, is_open) VALUES
 
 INSERT INTO promos (name, description, type, discount_type, is_active) VALUES
 ('10x Cuci Gratis 1x', 'Setiap 10 kali cuci, gratis 1 kali cuci', 'loyalty_card', 'free_service', TRUE),
-('Turbo Wash', 'Cuci super cepat dengan biaya tambahan Rp 25.000', 'additional_service', 'fixed_amount', TRUE)
-ON CONFLICT (name) DO NOTHING;
+('Turbo Wash', 'Cuci super cepat dengan biaya tambahan Rp 25.000', 'additional_service', 'fixed_amount', TRUE);
 
 -- ============================================================================
 -- DONE! Data ready untuk digunakan di aplikasi

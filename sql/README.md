@@ -3,7 +3,7 @@
 ## Overview
 Folder `/sql/` contains all SQL migration files needed for Supabase database setup. Files are organized in execution order.
 
-**Status:** ✅ All 4 migration steps consolidated in single location
+**Status:** ✅ All 7 migration steps consolidated in single location
 
 ---
 
@@ -15,13 +15,149 @@ Folder `/sql/` contains all SQL migration files needed for Supabase database set
 | 2️⃣ | `01_rls_policies.sql` | Enable RLS + create security policies | Merged `/src/db/enable_public_rls.sql` + `rls_public_tables.sql` |
 | 3️⃣ | `02_transactions_table.sql` | Payment transaction tracking table | Original `/sql/` file |
 | 4️⃣ | `03_prevent_double_booking.sql` | Booking conflict prevention | Original `/sql/` file |
+| 5️⃣ | `04_optimization_constraints_and_transactions.sql` | Add composite UNIQUE + transactions table | NEW optimization migration |
+| 6️⃣ | `05_optimization_performance_indexes.sql` | 14 strategic indexes for query speed | NEW optimization migration |
+| 7️⃣ | `06_optimization_rls_policies.sql` | Comprehensive RLS for all tables | NEW optimization migration |
+| 8️⃣ | `07_optimization_timestamp_triggers.sql` | Auto-update timestamps on all tables | NEW optimization migration |
 
 ---
 
-## Step-by-Step Execution Guide
+### 5️⃣ Step 5: Constraints & Transactions (04_optimization_constraints_and_transactions.sql)
 
-### ⚠️ IMPORTANT: Execute in Order!
-Run all 4 steps sequentially in Supabase SQL Editor. Each step depends on previous ones.
+**What it creates:**
+- Composite UNIQUE constraint on `services(category_id, name)` - prevent duplicate service names per category
+- `transactions` table for Midtrans payment tracking with columns: id, booking_id, amount, method, status, midtrans_transaction_id, payment_type
+- 4 indexes on transactions table for performance
+- RLS policies on transactions table
+- UNIQUE constraint on `bookings(service_id, time_slot_id, created_at::DATE)` for double-booking prevention at DB level
+
+**How to run:**
+1. Click **"+ New Query"** in SQL Editor
+2. Copy entire content from `04_optimization_constraints_and_transactions.sql`
+3. Click **"RUN"** button
+
+**Success indicators:**
+```
+✅ Composite UNIQUE constraint created
+✅ transactions table created with indexes
+✅ RLS policies on transactions enabled
+✅ Double-booking constraint added to bookings
+✅ No errors
+```
+
+---
+
+### 6️⃣ Step 6: Performance Indexes (05_optimization_performance_indexes.sql)
+
+**What it creates:**
+- 14 strategic indexes for query optimization:
+  - Booking availability checks (service_date)
+  - Payment tracking and filtering
+  - Transaction status and order ID lookups
+  - Service category and vehicle type filtering
+  - Loyalty card phone lookups
+  - Category and operating hours sorting
+
+**Why these indexes:**
+- Speed up `getAvailableTimeSlots()` queries
+- Faster payment dashboard filtering
+- Better admin dashboard performance
+- Improved booking history queries
+
+**How to run:**
+1. Click **"+ New Query"** in SQL Editor
+2. Copy entire content from `05_optimization_performance_indexes.sql`
+3. Click **"RUN"** button
+
+**Success indicators:**
+```
+✅ 14 indexes created
+✅ No duplicate index errors (IF NOT EXISTS prevents duplicates)
+✅ Query performance improved
+```
+
+---
+
+### 7️⃣ Step 7: RLS Policies (06_optimization_rls_policies.sql)
+
+**What it creates:**
+- Comprehensive Row Level Security policies on all 8 tables:
+  - Transactions, Bookings, Services, Categories, TimeSlots, OperatingHours, Promos, LoyaltyCards
+- `is_admin()` helper function to check user role
+- Public READ access for all data (except sensitive admin fields)
+- Admin-only WRITE/UPDATE/DELETE access
+
+**Security model:**
+- **Public:** Can read and create (for booking/payment)
+- **Admin:** Can read, create, update, delete (full management)
+
+**How to run:**
+1. Click **"+ New Query"** in SQL Editor
+2. Copy entire content from `06_optimization_rls_policies.sql`
+3. Click **"RUN"** button
+
+**Success indicators:**
+```
+✅ RLS enabled on all 8 tables
+✅ is_admin() function created
+✅ 30+ security policies created
+✅ No permission errors
+```
+
+---
+
+### 8️⃣ Step 8: Timestamp Triggers (07_optimization_timestamp_triggers.sql)
+
+**What it creates:**
+- Generic `update_updated_at_column()` function for timestamp management
+- 8 triggers (one per table) that automatically update `updated_at` on every UPDATE
+
+**Why triggers:**
+- No need to manually set updated_at in application code
+- Consistent audit trail across all tables
+- Database enforces timestamp accuracy
+
+**How to run:**
+1. Click **"+ New Query"** in SQL Editor
+2. Copy entire content from `07_optimization_timestamp_triggers.sql`
+3. Click **"RUN"** button
+
+**Success indicators:**
+```
+✅ update_updated_at_column() function created
+✅ 8 triggers created on all tables
+✅ No trigger naming conflicts
+✅ updated_at auto-updates on INSERT
+```
+
+**Test it works:**
+```sql
+-- Update a record
+UPDATE categories SET description = 'test' 
+WHERE id = (SELECT id FROM categories LIMIT 1);
+
+-- Check timestamp was updated
+SELECT id, updated_at FROM categories 
+WHERE id = (SELECT id FROM categories LIMIT 1);
+-- updated_at should show current timestamp
+```
+
+---
+
+## Full Execution Sequence
+
+```
+Step 1 (00_initial_schema) → Core schema
+Step 2 (01_rls_policies) → Basic security
+Step 3 (02_transactions_table) → Transactions for payments
+Step 4 (03_prevent_double_booking) → Double-booking prevention
+Step 5 (04_optimization_*) → Add constraints + transactions table
+Step 6 (05_optimization_*) → Add indexes for performance
+Step 7 (06_optimization_*) → Comprehensive RLS policies
+Step 8 (07_optimization_*) → Auto timestamp management
+
+Database is fully optimized and production-ready! 🎉
+```
 
 ---
 
