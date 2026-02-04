@@ -24,7 +24,7 @@ const Home = () => {
 
   useEffect(() => {
     if (paused) return
-    const id = setInterval(() => setCarouselIndex((i) => (i + 1) % 2), 5000)
+    const id = setInterval(() => setCarouselIndex((i) => (i + 1) % 2), 3000)
     return () => clearInterval(id)
   }, [paused])
 
@@ -205,72 +205,191 @@ const Home = () => {
         </div>
       </section>
 
-      {/* CAFE & ETALASE PRODUK */}
-      <section className="max-w-7xl mx-auto px-6 py-20 gsap-section">
-        <div className="rounded-2xl bg-amber-50 p-6">
-          <div className="max-w-4xl mx-auto text-center mb-8">
-            <h3 className="text-2xl md:text-3xl font-extrabold">Teman Terbaik Saat Menunggu</h3>
-            <p className="mt-2 text-gray-700">Kopi hangat, minuman segar, dan makanan yang bikin waktu terasa lebih cepat.</p>
-          </div>
+      {/* CAFE & PRODUCT CAROUSEL SHOWCASE */}
+      <section className="relative py-20 gsap-section overflow-hidden" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+        <div className="carousel-container relative" ref={pageRef}>
+          {/* Carousel Inner */}
+          <div className="carousel-inner flex transition-all duration-900 ease-in-out-cubic">
+            
+            {/* SLIDE 1: CAFE - Teman Terbaik Saat Menunggu */}
+            <div className="w-full flex-shrink-0 px-6">
+              <div className="max-w-7xl mx-auto py-12">
+                <div className="rounded-3xl bg-amber-50 p-8 md:p-12">
+                  <div className="max-w-4xl mx-auto text-center mb-12">
+                    <div className="inline-block px-3 py-1 rounded-full mb-4 bg-orange-100 text-orange-700 text-xs font-semibold">CAFE MENU</div>
+                    <h3 className="text-3xl md:text-4xl font-bold text-gray-900">Teman Terbaik Saat Menunggu</h3>
+                    <p className="mt-3 text-gray-700 text-lg">Kopi hangat, minuman segar, & makanan yang bikin waktu terasa lebih cepat.</p>
+                  </div>
 
-          {/* 3-card focused layout */}
-          <div className="flex flex-col md:flex-row items-end justify-center gap-6">
-            {/* Left: Matcha */}
-            <div className="group relative bg-white rounded-2xl overflow-hidden w-full md:w-1/3 transform transition-all duration-500 md:scale-100">
-              <div className="relative h-44 overflow-hidden">
-                <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80" alt="Matcha Creamy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                <div className="absolute top-3 left-3 bg-white/90 text-xs px-2 py-1 rounded-full font-medium text-gray-800">Recommended</div>
-              </div>
-              <div className="p-4">
-                <h4 className="font-bold text-lg">🍵 Matcha Creamy</h4>
-                <p className="text-sm text-gray-600 mt-1 truncate">Lembut, creamy, menenangkan — cocok sambil scroll Instagram</p>
-                <div className="mt-3 flex items-center justify-between">
-                  <div className="text-sm font-medium text-gray-800">Rp 18.000</div>
-                  <button className="opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300 bg-orange-500 text-white px-3 py-1 rounded-full text-sm">Pesan</button>
+                  {/* Minimalis 3-card layout */}
+                  <div className="flex flex-col md:flex-row items-end justify-center gap-6">
+                    {/* Left: Matcha */}
+                    <div className="group relative bg-white rounded-2xl overflow-hidden w-full md:w-1/3 transition-all duration-500">
+                      <div className="relative h-40 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80" alt="Matcha Creamy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                        <div className="absolute top-3 left-3 bg-white/90 text-xs px-2 py-1 rounded-full font-medium text-gray-800">Recommended</div>
+                      </div>
+                      <div className="p-4">
+                        <h4 className="font-bold text-lg">🍵 Matcha Creamy</h4>
+                        <p className="text-sm text-gray-600 mt-1">Lembut, creamy, menenangkan</p>
+                        <div className="mt-3 flex items-center justify-between">
+                          <div className="text-sm font-medium text-gray-800">Rp 18.000</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Center: Mie Ayam (Best Seller) */}
+                    <div className="group relative bg-white rounded-2xl overflow-hidden w-full md:w-1/3 transition-all duration-500 md:scale-110 z-10 shadow-lg">
+                      <div className="relative h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1600891964599-f61ba0e24092?auto=format&fit=crop&w=800&q=80" alt="Mie Ayam Nyaman" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                        <div className="absolute top-3 left-3 bg-white/95 text-xs px-2 py-1 rounded-full font-medium text-gray-900">Best Seller 🔥</div>
+                      </div>
+                      <div className="p-4">
+                        <h4 className="font-bold text-lg">🍜 Mie Ayam Nyaman</h4>
+                        <p className="text-sm text-gray-600 mt-1">Gurih manis, hangat</p>
+                        <div className="mt-3 flex items-center justify-between">
+                          <div className="text-sm font-medium text-gray-800">Rp 25.000</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Right: Kopi Gula Aren */}
+                    <div className="group relative bg-white rounded-2xl overflow-hidden w-full md:w-1/3 transition-all duration-500">
+                      <div className="relative h-40 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80" alt="Kopi Gula Aren" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                        <div className="absolute top-3 left-3 bg-white/90 text-xs px-2 py-1 rounded-full font-medium text-gray-800">Favorit</div>
+                      </div>
+                      <div className="p-4">
+                        <h4 className="font-bold text-lg">☕ Kopi Gula Aren</h4>
+                        <p className="text-sm text-gray-600 mt-1">Manis & pahit seimbang</p>
+                        <div className="mt-3 flex items-center justify-between">
+                          <div className="text-sm font-medium text-gray-800">Rp 15.000</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* CTA */}
+                  <div className="text-center mt-10">
+                    <a href="/booking" className="inline-block bg-orange-500 hover:bg-orange-600 text-white px-8 py-3 rounded-full font-semibold transition-all duration-300 hover:scale-105">Pesan Menu</a>
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* Center: Mie Ayam (Best Seller) */}
-            <div className="group relative bg-white rounded-2xl overflow-hidden w-full md:w-1/3 transform transition-all duration-500 md:scale-105 z-10 shadow-md hover:shadow-2xl">
-              <div className="relative h-52 overflow-hidden">
-                <img src="https://images.unsplash.com/photo-1600891964599-f61ba0e24092?auto=format&fit=crop&w=800&q=80" alt="Mie Ayam Nyaman" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
-                <div className="absolute top-3 left-3 bg-white/95 text-xs px-2 py-1 rounded-full font-medium text-gray-900">Best Seller 🔥</div>
-              </div>
-              <div className="p-4">
-                <h4 className="font-bold text-lg">🍜 Mie Ayam Nyaman</h4>
-                <p className="text-sm text-gray-600 mt-1">Gurih manis, hangat, bikin betah nunggu mobil</p>
-                <div className="mt-3 flex items-center justify-between">
-                  <div className="text-sm font-medium text-gray-800">Rp 25.000</div>
-                  <button className="opacity-100 translate-y-0 transition duration-300 bg-orange-500 text-white px-3 py-1 rounded-full text-sm hover:bg-orange-600">Pesan</button>
+            {/* SLIDE 2: PRODUCT - Perawatan Mobil Dimulai dari Produk */}
+            <div className="w-full flex-shrink-0 px-6">
+              <div className="max-w-7xl mx-auto py-12" style={{ backgroundColor: '#0E0E0E', borderRadius: '1.5rem', padding: '3rem 1.5rem' }}>
+                
+                {/* Headline */}
+                <div className="text-center mb-12">
+                  <div className="inline-block px-4 py-2 rounded-full mb-4" style={{ backgroundColor: '#2B2B2B' }}>
+                    <span className="text-xs font-semibold tracking-wider uppercase" style={{ color: '#8C8C8C' }}>Produk Profesional</span>
+                  </div>
+                  <h2 className="text-3xl md:text-4xl font-bold mb-4" style={{ color: '#F5F1E6' }}>
+                    Perawatan Mobil Dimulai dari<br/>Produk yang Tepat
+                  </h2>
                 </div>
+
+                {/* 2 Product Cards - 50:50 Split */}
+                <div className="flex flex-col md:flex-row gap-8 mb-10">
+                  
+                  {/* Product 1: Polish Ban */}
+                  <div className="group flex-1 rounded-2xl overflow-hidden transition-all duration-500" style={{ backgroundColor: '#F5F1E6' }}>
+                    <div className="relative h-60 overflow-hidden" style={{ backgroundColor: '#2B2B2B' }}>
+                      <img 
+                        src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=800&q=80" 
+                        alt="Polish Ban Premium" 
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                      <div className="absolute top-4 right-4 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur-sm" style={{ backgroundColor: 'rgba(107, 91, 75, 0.9)', color: '#F5F1E6' }}>Premium</div>
+                    </div>
+                    
+                    <div className="p-6">
+                      <h3 className="text-xl font-bold mb-2" style={{ color: '#0E0E0E' }}>Polish Ban Premium</h3>
+                      <p className="mb-4 text-base" style={{ color: '#2B2B2B' }}>Ban hitam pekat, tampilan gagah</p>
+                      <ul className="space-y-2" style={{ color: '#6B5B4B' }}>
+                        <li className="flex items-start text-sm">
+                          <span className="mr-2">✓</span>
+                          <span>Kilap natural (tidak lengket)</span>
+                        </li>
+                        <li className="flex items-start text-sm">
+                          <span className="mr-2">✓</span>
+                          <span>Tahan lama & anti kusam</span>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* Product 2: Shampoo */}
+                  <div className="group flex-1 rounded-2xl overflow-hidden transition-all duration-500" style={{ backgroundColor: '#F5F1E6' }}>
+                    <div className="relative h-60 overflow-hidden" style={{ backgroundColor: '#2B2B2B' }}>
+                      <img 
+                        src="https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=800&q=80" 
+                        alt="Shampoo Touchless pH Balance" 
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                      <div className="absolute top-4 right-4 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur-sm" style={{ backgroundColor: 'rgba(107, 91, 75, 0.9)', color: '#F5F1E6' }}>pH Balance</div>
+                    </div>
+                    
+                    <div className="p-6">
+                      <h3 className="text-xl font-bold mb-2" style={{ color: '#0E0E0E' }}>Shampoo Touchless</h3>
+                      <p className="mb-4 text-base" style={{ color: '#2B2B2B' }}>Bersih maksimal tanpa merusak cat</p>
+                      <ul className="space-y-2" style={{ color: '#6B5B4B' }}>
+                        <li className="flex items-start text-sm">
+                          <span className="mr-2">✓</span>
+                          <span>pH seimbang, aman untuk coating</span>
+                        </li>
+                        <li className="flex items-start text-sm">
+                          <span className="mr-2">✓</span>
+                          <span>Angkat kotoran tanpa sentuhan</span>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                {/* CTA */}
+                <div className="text-center">
+                  <a 
+                    href="/booking" 
+                    className="inline-block px-8 py-3 rounded-full font-semibold text-sm tracking-wide transition-all duration-300 hover:scale-105" 
+                    style={{ backgroundColor: '#F5F1E6', color: '#0E0E0E' }}
+                  >
+                    Booking Layanan Sekarang
+                  </a>
+                </div>
+
               </div>
             </div>
 
-            {/* Right: Kopi Gula Aren */}
-            <div className="group relative bg-white rounded-2xl overflow-hidden w-full md:w-1/3 transform transition-all duration-500 md:scale-100">
-              <div className="relative h-44 overflow-hidden">
-                <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80" alt="Kopi Gula Aren" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                <div className="absolute top-3 left-3 bg-white/90 text-xs px-2 py-1 rounded-full font-medium text-gray-800">Favorit</div>
-              </div>
-              <div className="p-4">
-                <h4 className="font-bold text-lg">☕ Kopi Gula Aren</h4>
-                <p className="text-sm text-gray-600 mt-1 truncate">Manis & pahit seimbang, repeat order friendly</p>
-                <div className="mt-3 flex items-center justify-between">
-                  <div className="text-sm font-medium text-gray-800">Rp 15.000</div>
-                  <button className="opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300 bg-orange-500 text-white px-3 py-1 rounded-full text-sm">Pesan</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* CTA bawah */}
-          <div className="text-center mt-8">
-            <a href="/booking" aria-label="Pesan Menu Sekarang" className="bg-orange-500 hover:bg-orange-600 text-white px-8 py-3 rounded-full font-semibold inline-block">🟠 Pesan Menu Sekarang</a>
-            <div className="text-sm text-gray-600 mt-2">Siap dalam hitungan menit ☕</div>
           </div>
         </div>
+
+        {/* Carousel Indicators */}
+        <div className="flex items-center justify-center gap-3 mt-8">
+          <button
+            onClick={() => setCarouselIndex(0)}
+            className="carousel-indicator w-3 h-3 rounded-full transition-all duration-300"
+            style={{
+              backgroundColor: carouselIndex === 0 ? '#F97316' : '#D1D5DB',
+              transform: `scale(${carouselIndex === 0 ? 1.3 : 1})`
+            }}
+          />
+          <button
+            onClick={() => setCarouselIndex(1)}
+            className="carousel-indicator w-3 h-3 rounded-full transition-all duration-300"
+            style={{
+              backgroundColor: carouselIndex === 1 ? '#F97316' : '#D1D5DB',
+              transform: `scale(${carouselIndex === 1 ? 1.3 : 1})`
+            }}
+          />
+        </div>
+
       </section>
+
 
       {/* KENAPA PILIH KAMI */}
       <section className="bg-gray-50 py-20 gsap-section">
