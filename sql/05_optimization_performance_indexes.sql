@@ -10,7 +10,7 @@
 -- Index untuk cek booking availability by service, date
 -- Used in: getAvailableTimeSlots() query
 CREATE INDEX IF NOT EXISTS idx_bookings_service_date 
-ON bookings(service_id, created_at::DATE);
+ON bookings(service_id, (created_at::DATE));
 
 -- Index untuk find bookings by customer
 -- Used in: customer booking history, payment tracking
@@ -53,7 +53,7 @@ ON time_slots(is_available);
 -- Index untuk transaction lookup by order ID
 -- Used in: Midtrans webhook callback processing
 CREATE INDEX IF NOT EXISTS idx_transactions_order_id 
-ON transactions(midtrans_order_id);
+ON transactions(order_id);
 
 -- Index untuk transaction status tracking
 -- Used in: payment dashboard, payment reconciliation

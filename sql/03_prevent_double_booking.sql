@@ -14,6 +14,25 @@ DROP CONSTRAINT IF EXISTS unique_booking_per_slot;
 
 DROP INDEX IF EXISTS unique_active_booking_per_slot_idx;
 
+-- Bersihkan duplicate aktif dulu agar index bisa dibuat
+-- (sisakan booking terbaru per service_id + time_slot_id)
+WITH ranked AS (
+  SELECT
+    id,
+    ROW_NUMBER() OVER (
+      PARTITION BY service_id, time_slot_id
+      ORDER BY created_at DESC
+    ) AS rn
+  FROM bookings
+  WHERE booking_status != 'cancelled'
+)
+UPDATE bookings b
+SET booking_status = 'cancelled',
+    updated_at = NOW()
+FROM ranked r
+WHERE b.id = r.id
+  AND r.rn > 1;
+
 CREATE UNIQUE INDEX IF NOT EXISTS unique_active_booking_per_slot_idx
   ON bookings(service_id, time_slot_id)
   WHERE booking_status != 'cancelled';
