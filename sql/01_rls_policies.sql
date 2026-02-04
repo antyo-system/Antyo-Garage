@@ -20,8 +20,7 @@ $$ LANGUAGE sql SECURITY DEFINER SET search_path = public;
 ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Public read categories" ON public.categories;
-DROP POLICY IF EXISTS "Categories read access" ON public.categories;
-DROP POLICY IF EXISTS "Categories admin write" ON public.categories;
+DROP POLICY IF EXISTS "Admin write categories" ON public.categories;
 
 CREATE POLICY "Public read categories"
   ON public.categories
@@ -40,8 +39,7 @@ CREATE POLICY "Admin write categories"
 ALTER TABLE public.services ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Public read services" ON public.services;
-DROP POLICY IF EXISTS "Services read access" ON public.services;
-DROP POLICY IF EXISTS "Services admin write" ON public.services;
+DROP POLICY IF EXISTS "Admin write services" ON public.services;
 
 CREATE POLICY "Public read services"
   ON public.services
@@ -60,8 +58,7 @@ CREATE POLICY "Admin write services"
 ALTER TABLE public.operating_hours ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Public read operating_hours" ON public.operating_hours;
-DROP POLICY IF EXISTS "Operating hours read access" ON public.operating_hours;
-DROP POLICY IF EXISTS "Operating hours admin write" ON public.operating_hours;
+DROP POLICY IF EXISTS "Admin write operating_hours" ON public.operating_hours;
 
 CREATE POLICY "Public read operating_hours"
   ON public.operating_hours
@@ -80,10 +77,8 @@ CREATE POLICY "Admin write operating_hours"
 ALTER TABLE public.time_slots ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Public read time_slots" ON public.time_slots;
-DROP POLICY IF EXISTS "Time slots read access" ON public.time_slots;
-DROP POLICY IF EXISTS "Time slots admin write" ON public.time_slots;
 DROP POLICY IF EXISTS "Public insert time_slots" ON public.time_slots;
-DROP POLICY IF EXISTS "Admin update time_slots" ON public.time_slots;
+DROP POLICY IF EXISTS "Admin write time_slots" ON public.time_slots;
 
 CREATE POLICY "Public read time_slots"
   ON public.time_slots
@@ -97,8 +92,9 @@ CREATE POLICY "Public insert time_slots"
 
 CREATE POLICY "Admin write time_slots"
   ON public.time_slots
-  FOR UPDATE
-  USING (public.is_admin());
+  FOR ALL
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
 
 -- ============================================================================
 -- PROMOS TABLE
@@ -106,8 +102,7 @@ CREATE POLICY "Admin write time_slots"
 ALTER TABLE public.promos ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Public read promos" ON public.promos;
-DROP POLICY IF EXISTS "Promos read access" ON public.promos;
-DROP POLICY IF EXISTS "Promos admin write" ON public.promos;
+DROP POLICY IF EXISTS "Admin write promos" ON public.promos;
 
 CREATE POLICY "Public read promos"
   ON public.promos
