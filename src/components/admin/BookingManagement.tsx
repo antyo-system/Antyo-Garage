@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { adminGetAllBookings, adminUpdateBookingStatus } from '../../lib/carwashApi'
+import { adminGetAllBookings, adminUpdateBookingStatus, getServiceById } from '../../lib/carwashApi'
 
 interface Booking {
   id: string
@@ -16,8 +16,19 @@ interface Booking {
   updated_at: string
 }
 
+interface Service {
+  id: string
+  name: string
+  price: number
+  duration_minutes: number
+}
+
+interface BookingWithService extends Booking {
+  service_details?: Service
+}
+
 export default function BookingManagement() {
-  const [bookings, setBookings] = useState<Booking[]>([])
+  const [bookings, setBookings] = useState<BookingWithService[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [page, setPage] = useState(0)
@@ -37,9 +48,20 @@ export default function BookingManagement() {
       setLoading(true)
       const { bookings: data, total } = await adminGetAllBookings(pageSize, page * pageSize)
       
+      // Load service details untuk setiap booking
+      const bookingsWithServices = await Promise.all(
+        data.map(async (booking: Booking) => {
+          const service = await getServiceById(booking.service_id)
+          return {
+            ...booking,
+            service_details: service
+          } as BookingWithService
+        })
+      )
+      
       const filtered = filterStatus === 'all' 
-        ? data 
-        : data.filter(b => b.status === filterStatus)
+        ? bookingsWithServices 
+        : bookingsWithServices.filter(b => b.status === filterStatus)
       
       setBookings(filtered)
       setTotalBookings(total)
@@ -125,6 +147,7 @@ export default function BookingManagement() {
                 <tr>
                   <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Kode Booking</th>
                   <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Customer</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Layanan</th>
                   <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Tanggal</th>
                   <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Harga</th>
                   <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Status</th>
@@ -137,7 +160,15 @@ export default function BookingManagement() {
                     <td className="px-6 py-4 text-sm font-mono text-gray-900">{booking.booking_code}</td>
                     <td className="px-6 py-4 text-sm">
                       <div className="font-medium text-gray-900">{booking.customer_name}</div>
-                      <div className="text-gray-500">{booking.customer_email}</div>
+                      <div className="text-gray-500 text-xs">{booking.customer_phone}</div>
+                    </td>
+                    <td className="px-6 py-4 text-sm">
+                      <div className="font-medium text-gray-900">{booking.service_details?.name || 'N/A'}</div>
+                      {booking.service_details && (
+                        <div className="text-gray-500 text-xs">
+                          {booking.service_details.duration_minutes} menit
+                        </div>
+                      )}
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-900">{booking.scheduled_date}</td>
                     <td className="px-6 py-4 text-sm font-semibold text-gray-900">

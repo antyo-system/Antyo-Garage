@@ -313,16 +313,42 @@ export async function updateService(serviceId: string, updates: Record<string, a
 
 export async function getAvailableTimeSlots(bookingDate: string, serviceId?: string) {
   try {
+    // If serviceId provided, check against booked slots to prevent double booking
+    if (serviceId) {
+      const { data: slots, error: slotsError } = await supabase
+        .from('time_slots')
+        .select('*')
+        .eq('service_id', serviceId)
+        .order('time_start', { ascending: true })
+
+      if (slotsError) throw slotsError
+
+      // Get bookings untuk tanggal dan service ini (excluding cancelled)
+      const { data: bookings, error: bookingsError } = await supabase
+        .from('bookings')
+        .select('time_slot_id')
+        .eq('service_id', serviceId)
+        .eq('scheduled_date', bookingDate)
+        .neq('status', 'cancelled')
+
+      if (bookingsError) throw bookingsError
+
+      const bookedSlotIds = new Set(bookings?.map(b => b.time_slot_id) || [])
+
+      // Return slots dengan is_available flag - true jika belum ada booking
+      return slots?.map(slot => ({
+        ...slot,
+        is_available: !bookedSlotIds.has(slot.id)
+      })) || []
+    }
+
+    // Fallback tanpa service filter
     let query = supabase
       .from('time_slots')
       .select('*')
       .eq('booking_date', bookingDate)
       .eq('is_available', true)
       .order('time_start', { ascending: true })
-
-    if (serviceId) {
-      query = query.eq('service_id', serviceId)
-    }
 
     const { data, error } = await query
 
