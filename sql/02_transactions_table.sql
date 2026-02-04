@@ -38,13 +38,8 @@ CREATE INDEX IF NOT EXISTS idx_transactions_created_at ON transactions(created_a
 -- Enable Row Level Security
 ALTER TABLE transactions ENABLE ROW LEVEL SECURITY;
 
--- RLS Policy: Allow public read/write for now (handled in 06_optimization_rls_policies.sql)
--- This is overridden by migration 06 which provides comprehensive RLS policies
-
--- RLS Policy: Service role dapat insert/update (untuk API)
-CREATE POLICY "Service role can manage transactions"
-  ON transactions FOR ALL
-  USING (auth.role() = 'service_role');
+-- RLS Policies are handled comprehensively in 06_optimization_rls_policies.sql
+-- Do not create policies here to avoid conflicts
 
 -- Update timestamp function
 CREATE OR REPLACE FUNCTION update_transaction_timestamp()
