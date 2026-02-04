@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS transactions (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   
-  -- Indexes
+  -- Constraints
   CONSTRAINT transaction_amount_positive CHECK (amount > 0)
 );
 
@@ -38,16 +38,8 @@ CREATE INDEX IF NOT EXISTS idx_transactions_created_at ON transactions(created_a
 -- Enable Row Level Security
 ALTER TABLE transactions ENABLE ROW LEVEL SECURITY;
 
--- RLS Policy: Users dapat melihat transaction mereka sendiri
-CREATE POLICY "Users can view their own transactions"
-  ON transactions FOR SELECT
-  USING (
-    EXISTS (
-      SELECT 1 FROM bookings
-      WHERE bookings.id = transactions.booking_id
-      AND bookings.customer_email = auth.jwt() ->> 'email'
-    )
-  );
+-- RLS Policy: Allow public read/write for now (handled in 06_optimization_rls_policies.sql)
+-- This is overridden by migration 06 which provides comprehensive RLS policies
 
 -- RLS Policy: Service role dapat insert/update (untuk API)
 CREATE POLICY "Service role can manage transactions"

@@ -44,6 +44,13 @@ CREATE INDEX IF NOT EXISTS idx_transactions_midtrans_order_id ON transactions(mi
 
 ALTER TABLE transactions ENABLE ROW LEVEL SECURITY;
 
+-- Drop existing policies to avoid conflicts
+DROP POLICY IF EXISTS "Public read transactions" ON transactions;
+DROP POLICY IF EXISTS "Public create transactions" ON transactions;
+DROP POLICY IF EXISTS "Admin update transactions" ON transactions;
+DROP POLICY IF EXISTS "Admin delete transactions" ON transactions;
+DROP POLICY IF EXISTS "Users can view their own transactions" ON transactions;
+
 -- Public can read transactions (view payment status)
 CREATE POLICY "Public read transactions"
   ON transactions
@@ -66,14 +73,6 @@ CREATE POLICY "Admin delete transactions"
   ON transactions
   FOR DELETE
   USING (public.is_admin());
-
--- ============================================================================
--- 5. ADD UNIQUE CONSTRAINT ON BOOKINGS TABLE FOR DOUBLE-BOOKING PREVENTION
--- ============================================================================
--- Prevents same service being booked for same time slot on same date multiple times
-
-ALTER TABLE bookings
-ADD CONSTRAINT bookings_service_slot_date_key UNIQUE(service_id, time_slot_id, created_at::DATE);
 
 -- ============================================================================
 -- OPTIMIZATION COMPLETE

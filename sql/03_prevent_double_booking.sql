@@ -7,20 +7,18 @@
 -- 1. ADD CONSTRAINT UNTUK PREVENT DOUBLE BOOKING
 -- ============================================================================
 -- Memastikan tidak ada 2 booking di waktu yang sama untuk service yang sama
+-- Using composite UNIQUE on (service_id, time_slot_id, created_at::DATE)
 
 ALTER TABLE bookings 
-ADD CONSTRAINT unique_booking_per_slot UNIQUE (service_id, time_slot_id, scheduled_date)
-WHERE status != 'cancelled';
+ADD CONSTRAINT unique_booking_per_slot UNIQUE (service_id, time_slot_id, created_at::DATE);
 
 -- ============================================================================
 -- 2. CREATE INDEX UNTUK FASTER TIME SLOT LOOKUPS
 -- ============================================================================
 
-CREATE INDEX idx_bookings_service_date_slot ON bookings(service_id, scheduled_date, time_slot_id)
-WHERE status != 'cancelled';
+CREATE INDEX IF NOT EXISTS idx_bookings_service_date_slot ON bookings(service_id, created_at, time_slot_id);
 
-CREATE INDEX idx_bookings_scheduled_date ON bookings(scheduled_date)
-WHERE status IN ('pending', 'confirmed');
+CREATE INDEX IF NOT EXISTS idx_bookings_status ON bookings(booking_status);
 
 -- ============================================================================
 -- 3. CREATE FUNCTION TO GET AVAILABLE TIME SLOTS
@@ -48,10 +46,11 @@ BEGIN
       SELECT 1 FROM bookings b
       WHERE b.service_id = p_service_id
       AND b.time_slot_id = ts.id
-      AND b.scheduled_date = p_date
-      AND b.status != 'cancelled'
+      AND (b.created_at::DATE) = p_date
+      AND b.booking_status != 'cancelled'
     ) AS is_available
   FROM time_slots ts
+  WHERE ts.service_id = p_service_id
   ORDER BY ts.time_start;
 END;
 $$ LANGUAGE plpgsql;
@@ -66,13 +65,13 @@ BEGIN
   NEW.updated_at = NOW();
   
   -- If status changed to confirmed, we can add logic here
-  IF NEW.status = 'confirmed' AND OLD.status != 'confirmed' THEN
+  IF NEW.booking_status = 'confirmed' AND OLD.booking_status != 'confirmed' THEN
     -- Lock the time slot
     NULL;
   END IF;
   
   -- If status changed to cancelled, make slot available again
-  IF NEW.status = 'cancelled' AND OLD.status != 'cancelled' THEN
+  IF NEW.booking_status = 'cancelled' AND OLD.booking_status != 'cancelled' THEN
     -- Slot automatically available
     NULL;
   END IF;
@@ -81,7 +80,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE TRIGGER booking_status_update_trigger
+CREATE TRIGGER IF NOT EXISTS booking_status_update_trigger
   BEFORE UPDATE ON bookings
   FOR EACH ROW
   EXECUTE FUNCTION update_booking_status_timestamp();
@@ -91,41 +90,28 @@ CREATE TRIGGER booking_status_update_trigger
 -- ============================================================================
 -- View ini menampilkan semua slot yang sudah dibooking
 
-CREATE OR REPLACE VIEW booked_slots AS
+DROP VIEW IF EXISTS booked_slots CASCADE;
+
+CREATE VIEW booked_slots AS
 SELECT 
   b.service_id,
-  b.scheduled_date,
+  b.created_at::DATE as booking_date,
   ts.id as slot_id,
   ts.time_start,
   ts.time_end,
   b.customer_name,
   b.booking_code,
-  b.status
+  b.booking_status
 FROM bookings b
 JOIN time_slots ts ON b.time_slot_id = ts.id
-WHERE b.status IN ('pending', 'confirmed')
-ORDER BY b.scheduled_date, ts.time_start;
+WHERE b.booking_status IN ('pending', 'confirmed')
+ORDER BY b.created_at, ts.time_start;
 
 -- ============================================================================
--- 6. CREATE POLICY UNTUK RLS (OPTIONAL)
+-- 6. RLS POLICIES (OPTIONAL - Handle by 06_optimization_rls_policies.sql)
 -- ============================================================================
--- Hanya admin yang bisa lihat semua bookings
-
-ALTER TABLE bookings ENABLE ROW LEVEL SECURITY;
-
--- Drop existing policies jika ada
-DROP POLICY IF EXISTS "Users can view own bookings" ON bookings;
-DROP POLICY IF EXISTS "Admins can view all bookings" ON bookings;
-
--- Policy: Customers hanya bisa lihat booking mereka sendiri
-CREATE POLICY "Customers can view own bookings"
-  ON bookings FOR SELECT
-  USING (customer_email = auth.jwt() ->> 'email');
-
--- Policy: Service role (backend) bisa manage semua bookings
-CREATE POLICY "Service role can manage bookings"
-  ON bookings FOR ALL
-  USING (auth.role() = 'service_role');
+-- RLS policies untuk bookings dan related access control is handled in migration 06.
+-- This ensures consistency and avoids duplicate policy definitions.
 
 -- ============================================================================
 -- CARA MENGGUNAKAN:
