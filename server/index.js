@@ -37,8 +37,10 @@ if (!midtransClientKey) {
 }
 
 // Initialize Midtrans Snap Client
+const isProduction = process.env.MIDTRANS_IS_PROD === 'true';
+
 const snap = new midtransClient.Snap({
-  isProduction: process.env.MIDTRANS_IS_PROD === 'true' || false,
+  isProduction: isProduction,
   serverKey: midtransServerKey,
   clientKey: midtransClientKey
 });
@@ -55,11 +57,15 @@ app.get('/', (req, res) => {
   res.json({
     status: 'ok',
     message: 'IA Garage Carwash Payment Server',
-    environment: process.env.MIDTRANS_IS_PROD === 'true' ? 'production' : 'sandbox',
+    environment: isProduction ? '🔴 PRODUCTION' : '🟢 SANDBOX',
+    midtransMode: isProduction ? 'production' : 'sandbox',
     timestamp: new Date().toISOString(),
     keys: {
       serverKey: midtransServerKey ? `${midtransServerKey.substring(0, 20)}...` : 'NOT FOUND',
       clientKey: midtransClientKey ? `${midtransClientKey.substring(0, 20)}...` : 'NOT FOUND'
+    },
+    security: {
+      '3DS_Enabled': isProduction ? 'YES (Credit Card require 3D Secure)' : 'NO (Sandbox mode)'
     }
   });
 });
@@ -146,6 +152,15 @@ app.post('/api/create-transaction', async (req, res) => {
         email: customer.email,
         phone: customer.phone
       }
+    };
+
+    // Enable 3D Secure hanya untuk PRODUCTION (untuk keamanan kartu kredit)
+    if (isProduction) {
+      parameter.credit_card = {
+        secure: true,  // Enable 3D Secure di production
+        installment: false
+      };
+    }
     };
 
     // Create transaction via Midtrans

@@ -76,44 +76,55 @@ export function useMidtransPayment({ serverUrl = '' }: UseMidtransPaymentProps =
 
       // Step 2: Buka Midtrans Snap popup
       return new Promise<{ status: string; data: any }>((resolve, reject) => {
-        // Check if Midtrans Snap script is loaded
-        const snapWindow = window as unknown as SnapWindow;
-        if (typeof snapWindow.snap === 'undefined') {
-          setError('Midtrans Snap script not loaded. Please ensure script is included in index.html');
-          setIsLoading(false);
-          reject(new Error('Midtrans Snap script not loaded'));
-          return;
-        }
-
-        // Call Snap payment
-        snapWindow.snap.pay(token, {
-          onSuccess: (result: any) => {
-            console.log('✓ Payment Success:', result);
-            setError(null);
-            setIsLoading(false);
-            resolve({ status: 'success', data: result });
-          },
-          onPending: (result: any) => {
-            console.log('⏳ Payment Pending:', result);
-            setError(null);
-            setIsLoading(false);
-            resolve({ status: 'pending', data: result });
-          },
-          onError: (result: any) => {
-            console.log('❌ Payment Error:', result);
-            const errorMsg = result?.error_description || 'Payment failed';
-            setError(errorMsg);
-            setIsLoading(false);
-            reject(new Error(errorMsg));
-          },
-          onClose: () => {
-            console.log('⚠️ Payment dialog closed by user');
-            const errorMsg = 'Payment dialog closed by user';
-            setError(errorMsg);
-            setIsLoading(false);
-            reject(new Error(errorMsg));
+        // Wait for Midtrans Snap script to be available
+        const checkSnapAvailable = (retries = 50) => {
+          const snapWindow = window as unknown as SnapWindow;
+          
+          if (typeof snapWindow.snap !== 'undefined') {
+            // Snap is ready, call payment
+            snapWindow.snap.pay(token, {
+              onSuccess: (result: any) => {
+                console.log('✓ Payment Success:', result);
+                setError(null);
+                setIsLoading(false);
+                resolve({ status: 'success', data: result });
+              },
+              onPending: (result: any) => {
+                console.log('⏳ Payment Pending:', result);
+                setError(null);
+                setIsLoading(false);
+                resolve({ status: 'pending', data: result });
+              },
+              onError: (result: any) => {
+                console.log('❌ Payment Error:', result);
+                const errorMsg = result?.error_description || 'Payment failed';
+                setError(errorMsg);
+                setIsLoading(false);
+                reject(new Error(errorMsg));
+              },
+              onClose: () => {
+                console.log('⚠️ Payment dialog closed by user');
+                const errorMsg = 'Payment dialog closed by user';
+                setError(errorMsg);
+                setIsLoading(false);
+                reject(new Error(errorMsg));
+              }
+            });
+            return;
           }
-        });
+          
+          if (retries > 0) {
+            // Wait 100ms and try again
+            setTimeout(() => checkSnapAvailable(retries - 1), 100);
+          } else {
+            // Snap not loaded after 5 seconds
+            setError('Midtrans Snap script not loaded. Please refresh the page and try again.');
+            setIsLoading(false);
+            reject(new Error('Midtrans Snap script not loaded'));
+          }
+        };
+        
+        checkSnapAvailable();
       });
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred';
