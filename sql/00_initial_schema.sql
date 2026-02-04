@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS categories (
 CREATE TABLE IF NOT EXISTS services (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   category_id UUID NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
-  name VARCHAR(255) NOT NULL,
+  name VARCHAR(255) NOT NULL UNIQUE,
   description TEXT,
   price INTEGER NOT NULL, -- dalam Rupiah
   duration_minutes INTEGER NOT NULL,
@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS bookings (
 -- 6. Create Promo/Loyalti Table
 CREATE TABLE IF NOT EXISTS promos (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  name VARCHAR(255) NOT NULL,
+  name VARCHAR(255) NOT NULL UNIQUE,
   description TEXT,
   type VARCHAR(50), -- 'loyalty_card', 'discount', 'additional_service'
   discount_type VARCHAR(50), -- 'free_service', 'percentage', 'fixed_amount'
