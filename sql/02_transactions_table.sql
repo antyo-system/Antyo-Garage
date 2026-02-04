@@ -41,20 +41,8 @@ ALTER TABLE transactions ENABLE ROW LEVEL SECURITY;
 -- RLS Policies are handled comprehensively in 06_optimization_rls_policies.sql
 -- Do not create policies here to avoid conflicts
 
--- Update timestamp function
-CREATE OR REPLACE FUNCTION update_transaction_timestamp()
-RETURNS TRIGGER AS $$
-BEGIN
-  NEW.updated_at = NOW();
-  RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-
--- Create trigger untuk updated_at
-CREATE TRIGGER transaction_updated_at_trigger
-  BEFORE UPDATE ON transactions
-  FOR EACH ROW
-  EXECUTE FUNCTION update_transaction_timestamp();
+-- Timestamp triggers are handled comprehensively in 07_optimization_timestamp_triggers.sql
+-- Do not create triggers here to avoid conflicts
 
 -- ============================================================================
 -- MIGRATION NOTES
