@@ -638,6 +638,269 @@ export async function createOrUpdateLoyaltyCard(customerPhone: string, customerN
   }
 }
 
+// ============================================================================
+// ADMIN CRUD OPERATIONS
+// ============================================================================
+
+/**
+ * Admin: Get all bookings with pagination
+ */
+export async function adminGetAllBookings(limit = 50, offset = 0) {
+  try {
+    const { data, error, count } = await supabase
+      .from('bookings')
+      .select('*', { count: 'exact' })
+      .order('created_at', { ascending: false })
+      .range(offset, offset + limit - 1)
+
+    if (error) throw error
+    return { bookings: data, total: count || 0 }
+  } catch (error) {
+    console.error('Error fetching bookings:', error)
+    return { bookings: [], total: 0 }
+  }
+}
+
+/**
+ * Admin: Get all transactions with pagination
+ */
+export async function adminGetAllTransactions(limit = 50, offset = 0) {
+  try {
+    const { data, error, count } = await supabase
+      .from('transactions')
+      .select('*, bookings(*)', { count: 'exact' })
+      .order('created_at', { ascending: false })
+      .range(offset, offset + limit - 1)
+
+    if (error) throw error
+    return { transactions: data, total: count || 0 }
+  } catch (error) {
+    console.error('Error fetching transactions:', error)
+    return { transactions: [], total: 0 }
+  }
+}
+
+/**
+ * Admin: Update booking status
+ */
+export async function adminUpdateBookingStatus(bookingId: string, status: 'pending' | 'confirmed' | 'completed' | 'cancelled') {
+  try {
+    const { data, error } = await supabase
+      .from('bookings')
+      .update({ status, updated_at: new Date().toISOString() })
+      .eq('id', bookingId)
+      .select()
+      .single()
+
+    if (error) throw error
+    return data
+  } catch (error) {
+    console.error('Error updating booking status:', error)
+    return null
+  }
+}
+
+/**
+ * Admin: Update payment status
+ */
+export async function adminUpdatePaymentStatus(
+  transactionId: string,
+  status: 'pending' | 'success' | 'failed' | 'expired',
+  paymentMethod?: string
+) {
+  try {
+    const updateData: any = {
+      status,
+      updated_at: new Date().toISOString()
+    }
+
+    if (status === 'success') {
+      updateData.paid_at = new Date().toISOString()
+    }
+
+    if (paymentMethod) {
+      updateData.payment_method = paymentMethod
+    }
+
+    const { data, error } = await supabase
+      .from('transactions')
+      .update(updateData)
+      .eq('id', transactionId)
+      .select()
+      .single()
+
+    if (error) throw error
+    return data
+  } catch (error) {
+    console.error('Error updating payment status:', error)
+    return null
+  }
+}
+
+/**
+ * Admin: Get all services
+ */
+export async function adminGetAllServices() {
+  try {
+    const { data, error } = await supabase
+      .from('services')
+      .select('*, categories(*)')
+      .order('display_order', { ascending: true })
+
+    if (error) throw error
+    return data || []
+  } catch (error) {
+    console.error('Error fetching services:', error)
+    return []
+  }
+}
+
+/**
+ * Admin: Create service
+ */
+export async function adminCreateService(serviceData: {
+  category_id: string
+  name: string
+  description: string
+  price: number
+  duration_minutes: number
+  vehicle_type: string
+  size?: string
+  display_order: number
+  is_starting_price?: boolean
+}) {
+  try {
+    const { data, error } = await supabase
+      .from('services')
+      .insert(serviceData)
+      .select()
+      .single()
+
+    if (error) throw error
+    return data
+  } catch (error) {
+    console.error('Error creating service:', error)
+    return null
+  }
+}
+
+/**
+ * Admin: Update service
+ */
+export async function adminUpdateService(serviceId: string, updates: Partial<any>) {
+  try {
+    const { data, error } = await supabase
+      .from('services')
+      .update(updates)
+      .eq('id', serviceId)
+      .select()
+      .single()
+
+    if (error) throw error
+    return data
+  } catch (error) {
+    console.error('Error updating service:', error)
+    return null
+  }
+}
+
+/**
+ * Admin: Delete service
+ */
+export async function adminDeleteService(serviceId: string) {
+  try {
+    const { error } = await supabase
+      .from('services')
+      .delete()
+      .eq('id', serviceId)
+
+    if (error) throw error
+    return true
+  } catch (error) {
+    console.error('Error deleting service:', error)
+    return false
+  }
+}
+
+/**
+ * Admin: Get all categories
+ */
+export async function adminGetAllCategories() {
+  try {
+    const { data, error } = await supabase
+      .from('categories')
+      .select('*')
+      .order('display_order', { ascending: true })
+
+    if (error) throw error
+    return data || []
+  } catch (error) {
+    console.error('Error fetching categories:', error)
+    return []
+  }
+}
+
+/**
+ * Admin: Create category
+ */
+export async function adminCreateCategory(categoryData: {
+  name: string
+  description: string
+  display_order: number
+}) {
+  try {
+    const { data, error } = await supabase
+      .from('categories')
+      .insert(categoryData)
+      .select()
+      .single()
+
+    if (error) throw error
+    return data
+  } catch (error) {
+    console.error('Error creating category:', error)
+    return null
+  }
+}
+
+/**
+ * Admin: Update category
+ */
+export async function adminUpdateCategory(categoryId: string, updates: Partial<any>) {
+  try {
+    const { data, error } = await supabase
+      .from('categories')
+      .update(updates)
+      .eq('id', categoryId)
+      .select()
+      .single()
+
+    if (error) throw error
+    return data
+  } catch (error) {
+    console.error('Error updating category:', error)
+    return null
+  }
+}
+
+/**
+ * Admin: Delete category
+ */
+export async function adminDeleteCategory(categoryId: string) {
+  try {
+    const { error } = await supabase
+      .from('categories')
+      .delete()
+      .eq('id', categoryId)
+
+    if (error) throw error
+    return true
+  } catch (error) {
+    console.error('Error deleting category:', error)
+    return false
+  }
+}
+
 export default {
   getCategories,
   getServices,
@@ -661,5 +924,18 @@ export default {
   createPaymentLink,
   getPaymentStatus,
   updatePaymentStatus,
-  getTransactionByOrderId
+  getTransactionByOrderId,
+  // Admin CRUD functions
+  adminGetAllBookings,
+  adminGetAllTransactions,
+  adminUpdateBookingStatus,
+  adminUpdatePaymentStatus,
+  adminGetAllServices,
+  adminCreateService,
+  adminUpdateService,
+  adminDeleteService,
+  adminGetAllCategories,
+  adminCreateCategory,
+  adminUpdateCategory,
+  adminDeleteCategory
 }
