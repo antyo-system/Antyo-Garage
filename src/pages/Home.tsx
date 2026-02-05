@@ -21,6 +21,7 @@ const Home = () => {
   const [touchStartX, setTouchStartX] = useState(0)
   const [dragThreshold, setDragThreshold] = useState(8)
   const [hasDragged, setHasDragged] = useState(false)
+  const [expandedServiceId, setExpandedServiceId] = useState<string | null>(null)
   const pageRef = useRef<HTMLDivElement | null>(null)
   const sliderRef = useRef<HTMLDivElement | null>(null)
   const autoSlideTimeoutRef = useRef<number | null>(null)
@@ -321,63 +322,106 @@ const Home = () => {
             >
               <div className="flex gap-4 md:gap-8 w-max px-4 md:px-0">
                 {services.map((s, index) => (
-                  <div
-                    key={s.slug}
-                    className="flex-shrink-0 w-96 h-64 relative rounded-2xl overflow-hidden shadow-lg group/card cursor-pointer select-none"
-                    onClick={() => {
-                      if (hasDragged) {
-                        setHasDragged(false)
-                        return
-                      }
-                      navigate(`/booking`, { state: { service: s } })
-                    }}
-                  >
-                    {/* Full image background */}
-                    <img
-                      src={s.img}
-                      draggable="false"
-                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover/card:scale-105"
-                    />
+                  <div key={s.slug} className="flex-shrink-0 relative">
+                    {/* CARD */}
+                    <div className="w-96 h-64 relative rounded-2xl overflow-hidden shadow-lg group/card select-none">
+                      {/* Full image background */}
+                      <img
+                        src={s.img}
+                        draggable="false"
+                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover/card:scale-105"
+                      />
 
-                    {/* Base subtle gradient overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
+                      {/* Base subtle gradient overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
 
-                    {/* Hover dark overlay */}
-                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover/card:opacity-60 transition-opacity duration-300 ease-out pointer-events-none" />
+                      {/* Hover dark overlay */}
+                      <div className="absolute inset-0 bg-black/50 opacity-0 group-hover/card:opacity-60 transition-opacity duration-300 ease-out pointer-events-none" />
 
-                    {/* Book Now button top-right */}
-                    <button className="absolute top-4 right-4 bg-white/90 hover:bg-white text-gray-900 px-3 py-1 rounded-full text-xs font-medium transition-colors z-10">
-                      Book Now
-                    </button>
+                      {/* Book Now button top-right */}
+                      <button
+                        onClick={() => navigate(`/booking`, { state: { service: s } })}
+                        className="absolute top-4 right-4 bg-white/90 hover:bg-white text-gray-900 px-3 py-1 rounded-full text-xs font-medium transition-colors z-10"
+                      >
+                        Book Now
+                      </button>
 
-                    {/* Text & play icon bottom-left */}
-                    <div className="absolute bottom-4 left-4 right-4 z-10">
-                      <div className="flex items-center gap-4">
-                        {/* Text container - left side */}
-                        <div className="flex-1 min-w-0">
-                          {/* Title - always visible, bottom-left */}
-                          <h3 className="text-white font-semibold text-lg line-clamp-1 truncate">
-                            {s.name}
-                          </h3>
-                          {/* Subtitle - hover only, single line */}
-                          <p className="text-white/80 text-sm line-clamp-1 truncate opacity-0 translate-y-1 group-hover/card:opacity-100 group-hover/card:translate-y-0 transition-all duration-250 ease-out">
-                            {s.short}
-                          </p>
-                        </div>
+                      {/* Text & play icon bottom-left */}
+                      <div className="absolute bottom-4 left-4 right-4 z-10">
+                        <div className="flex items-center gap-4">
+                          {/* Text container - left side */}
+                          <div className="flex-1 min-w-0">
+                            {/* Title - always visible, bottom-left */}
+                            <h3 className="text-white font-semibold text-lg line-clamp-1 truncate">
+                              {s.name}
+                            </h3>
+                            {/* Subtitle - hover only, single line */}
+                            <p className="text-white/80 text-sm line-clamp-1 truncate opacity-0 translate-y-1 group-hover/card:opacity-100 group-hover/card:translate-y-0 transition-all duration-250 ease-out">
+                              {s.short}
+                            </p>
+                          </div>
 
-                        {/* Play button - hover only, aligned with text */}
-                        <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center opacity-0 scale-90 group-hover/card:opacity-100 group-hover/card:scale-100 transition-all duration-250 ease-out">
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="w-5 h-5 text-white"
-                            viewBox="0 0 24 24"
-                            fill="currentColor"
+                          {/* Play button - hover only, aligned with text */}
+                          <button
+                            onClick={() => {
+                              if (expandedServiceId !== s.slug) {
+                                setServicesPaused(true)
+                              } else {
+                                setServicesPaused(false)
+                              }
+                              setExpandedServiceId(expandedServiceId === s.slug ? null : s.slug)
+                            }}
+                            className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center opacity-0 scale-90 group-hover/card:opacity-100 group-hover/card:scale-100 transition-all duration-250 ease-out hover:bg-white/30 flex-shrink-0"
+                            aria-label="View details"
                           >
-                            <path d="M8 5v14l11-7z" />
-                          </svg>
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="w-5 h-5 text-white"
+                              viewBox="0 0 24 24"
+                              fill="currentColor"
+                            >
+                              <path d="M8 5v14l11-7z" />
+                            </svg>
+                          </button>
                         </div>
                       </div>
                     </div>
+
+                    {/* DETAIL PANEL - Compact box overlay */}
+                    {expandedServiceId === s.slug && (
+                      <>
+                        {/* Backdrop overlay */}
+                        <div className="fixed inset-0 bg-black/20 z-40" onClick={() => { setExpandedServiceId(null); setServicesPaused(false) }} />
+                        
+                        {/* Panel - compact box that overlays content */}
+                        <div className="fixed z-50 w-80 bg-white rounded-xl shadow-2xl border border-gray-200 p-5 animate-in fade-in zoom-in-95 duration-300" style={{ top: 'calc(50% + 120px)', left: '50%', transform: 'translateX(-50%)' }}>
+                          <div className="flex items-start justify-between mb-3">
+                            <h3 className="text-sm font-bold text-gray-900 pr-2">{s.name}</h3>
+                            <button
+                              onClick={() => {
+                                setExpandedServiceId(null)
+                                setServicesPaused(false)
+                              }}
+                              className="text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
+                              aria-label="Close details"
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <path d="M18 6L6 18M6 6l12 12" />
+                              </svg>
+                            </button>
+                          </div>
+                          
+                          <p className="text-xs text-gray-700 mb-4 leading-relaxed">
+                            Layanan premium yang dirancang khusus untuk pemilik mobil modern. Kami menyediakan perawatan lengkap dari pembersihan hingga finishing dengan teknisi berpengalaman dan produk berkualitas tinggi untuk hasil maksimal dan memuaskan.
+                          </p>
+
+                          <div className="text-center border-t pt-3">
+                            <span className="text-xs text-gray-500">Harga Paket: </span>
+                            <span className="text-base font-semibold text-orange-600">Rp 150.000</span>
+                          </div>
+                        </div>
+                      </>
+                    )}
                   </div>
                 ))}
               </div>
