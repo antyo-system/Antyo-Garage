@@ -57,9 +57,9 @@ export default function App(){
     <ErrorBoundary>
       <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <AuthProvider>
-          <div className="min-h-screen flex flex-col bg-gray-50">
+          <div className="min-h-screen flex flex-col" style={{ backgroundColor: '#FFFBDB' }}>
             <Header />
-            <main className="flex-1 container mx-auto p-4">
+            <main className="flex-1">
               <Routes>
                 <Route path="/" element={<Home/>} />
                 <Route path="/services" element={<Services/>} />

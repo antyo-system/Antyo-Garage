@@ -48,7 +48,7 @@ export default function BeforeAfterSlider({
 
   return (
     <div
-      className={`relative w-full ${className ?? 'h-96'} bg-gray-200 rounded-lg overflow-hidden cursor-col-resize group`}
+      className={`relative w-full ${className ?? 'h-96'} rounded-lg overflow-hidden cursor-col-resize group`}
       onMouseMove={handleMouseMove}
       onTouchMove={handleTouchMove}
       title={title}
@@ -57,7 +57,7 @@ export default function BeforeAfterSlider({
       <div className="absolute inset-0">
         {isUrl(after) ? (
           <>
-            <img src={after} alt={`${title ?? ''} - after`} className="absolute inset-0 w-full h-full object-cover" />
+            <img src={after} alt={`${title ?? ''} - after`} className="absolute inset-0 w-full h-full object-contain" />
             <div className="absolute bottom-4 right-4 bg-black bg-opacity-50 text-white px-3 py-1 rounded text-sm font-semibold lowercase">
               after
             </div>
@@ -80,7 +80,7 @@ export default function BeforeAfterSlider({
             <img
               src={before}
               alt={`${title ?? ''} - before`}
-              className="absolute inset-0 w-full h-full object-cover"
+              className="absolute inset-0 w-full h-full object-contain"
             />
             <div className="absolute bottom-4 left-4 bg-black bg-opacity-50 text-white px-3 py-1 rounded text-sm font-semibold lowercase">
               before

@@ -10,6 +10,17 @@ const carwashFoggingImg = new URL('../assets/services/carwash and fogging.jpg', 
 const nanoBurnImg = new URL('../assets/services/nano burn.jpeg', import.meta.url).href
 const serviceAcImg = new URL('../assets/services/service ac mobil.jfif', import.meta.url).href
 
+// 🎨 Color Palette
+const colors = {
+  base: '#FFFBDB',      // Off-white hangat - 60-70%
+  text: '#000000',      // Primary text - 20-25%
+  textMuted: 'rgba(0,0,0,0.85)', // Body text (softer)
+  textLight: 'rgba(0,0,0,0.6)',  // Secondary text
+  accent: '#2E4057',    // Deep muted blue - 5-10%
+  accentHover: '#1D2A3A', // Darker accent for hover
+  accentLight: 'rgba(46,64,87,0.1)', // Light accent background
+}
+
 const Home = () => {
   const [carouselIndex, setCarouselIndex] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -120,7 +131,7 @@ const Home = () => {
     // animate active indicator scale briefly
     const indicators = pageRef.current?.querySelectorAll('.carousel-indicator')
     indicators?.forEach((btn: any, i) => {
-      if (i === carouselIndex) gsap.to(btn, { scale: 1.25, backgroundColor: '#F97316', duration: 0.28, ease: 'power2.out' })
+      if (i === carouselIndex) gsap.to(btn, { scale: 1.25, backgroundColor: colors.accent, duration: 0.28, ease: 'power2.out' })
       else gsap.to(btn, { scale: 1, backgroundColor: '#D1D5DB', duration: 0.28, ease: 'power2.out' })
     })
   }, [carouselIndex])
@@ -257,37 +268,112 @@ const Home = () => {
   }, [])
 
   return (
-    <div ref={pageRef} className="bg-white text-gray-900">
+    <div ref={pageRef} style={{ backgroundColor: colors.base, color: colors.textMuted }}>
       {/* HERO */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0">
+      <section className="relative">
+        <div className="relative w-full">
           <BeforeAfterSlider
             before={mkotor}
             after={mbersih}
             title="Hero Before/After"
-            className="w-full h-full rounded-none"
+            className="w-full aspect-[16/9] md:aspect-[21/9] rounded-none"
             start={50}
             hideLabels={true}
           />
         </div>
-        <div className="absolute inset-0 bg-black/50 pointer-events-none" />
+      </section>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-6 py-32 pointer-events-none">
-          <h1 className="gsap-hero-title text-6xl md:text-8xl font-extrabold text-white">
-            Cuci Mobil & Motor Bersih, Cepat, Bisa Booking
-          </h1>
+      {/* BENTO CARDS - Customer & Rating Section */}
+      <section className="relative -mt-16 md:-mt-24 z-10 px-4 md:px-6 lg:px-8 pb-12">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+            {/* Card 1: Booking Info */}
+            <div className="bg-white rounded-3xl p-6 md:p-8 shadow-lg">
+              <div className="w-12 h-12 rounded-2xl flex items-center justify-center mb-4" style={{ backgroundColor: colors.accentLight }}>
+                <span className="text-2xl">📅</span>
+              </div>
+              <h3 className="text-xl md:text-2xl font-bold leading-tight mb-3" style={{ color: colors.text }}>
+                Booking Online<br />
+                Mudah & Cepat
+              </h3>
+              <p className="text-sm mb-5" style={{ color: colors.textMuted }}>
+                Pesan layanan cuci mobil & detailing tanpa antri. Pilih waktu sesuai jadwalmu!
+              </p>
+              <a 
+                href="/booking" 
+                className="inline-flex items-center gap-2 text-sm font-medium text-white px-4 py-2 rounded-full transition-all duration-200 group"
+                style={{ backgroundColor: colors.accent }}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accentHover}
+                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.accent}
+              >
+                Booking Sekarang
+                <span className="inline-block transition-transform group-hover:translate-x-1">→</span>
+              </a>
+            </div>
 
+            {/* Card 2: Jam Operasional */}
+            <div className="rounded-3xl p-6 md:p-8 shadow-lg" style={{ backgroundColor: colors.accent }}>
+              <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center mb-4">
+                <span className="text-2xl">🕐</span>
+              </div>
+              <h3 className="text-xl md:text-2xl font-bold leading-tight mb-3 text-white">
+                Jam Operasional
+              </h3>
+              <div className="space-y-2 mb-5">
+                <div className="flex justify-between text-sm text-white/90">
+                  <span>Senin - Sabtu</span>
+                  <span className="font-medium">08:00 - 21:00</span>
+                </div>
+                <div className="flex justify-between text-sm text-white/90">
+                  <span>Minggu</span>
+                  <span className="font-medium">09:00 - 18:00</span>
+                </div>
+              </div>
+              <a 
+                href="https://maps.app.goo.gl/fHQZr1Bcy1BEPEMV7" 
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-full transition-all duration-200 group bg-white hover:bg-gray-100"
+                style={{ color: colors.accent }}
+              >
+                <span>📍</span> Lihat Lokasi
+                <span className="inline-block transition-transform group-hover:translate-x-1">→</span>
+              </a>
+            </div>
 
-          <div className="mt-8 flex items-center gap-3">
-            <a href="/booking" aria-label="Booking Sekarang" className="gsap-cta bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-full font-semibold inline-flex items-center pointer-events-auto focus:outline-none focus:ring-4 focus:ring-orange-200">
-              📅 Booking Sekarang
-            </a>
-            <a href="https://maps.app.goo.gl/j2gvqxFmMxwK7CFR7" target="_blank" rel="noreferrer" aria-label="Lihat Lokasi" className="gsap-cta bg-white bg-opacity-20 text-white px-6 py-3 rounded-full font-semibold inline-flex items-center pointer-events-auto focus:outline-none focus:ring-4 focus:ring-white/20">
-              📍 Lihat Lokasi
-            </a>
+            {/* Card 3: Rating & Stats */}
+            <div className="bg-white rounded-3xl p-6 md:p-8 shadow-lg flex flex-col justify-between">
+              <p className="text-sm md:text-base mb-6" style={{ color: colors.textMuted }}>
+                Tim profesional kami menyediakan layanan Car Detailing, Interior Deep Cleaning yang menyeluruh
+              </p>
+              
+              <div className="flex items-end justify-between">
+                {/* Rating */}
+                <div>
+                  <div className="text-5xl md:text-6xl font-bold" style={{ color: colors.accent }}>4.9</div>
+                </div>
+                
+                {/* Happy Guests & Reviews */}
+                <div className="text-right">
+                  <p className="text-xs md:text-sm font-medium" style={{ color: colors.textLight }}>1.2k+ pelanggan puas</p>
+                  <div className="flex items-center justify-end gap-1 mt-2">
+                    {/* Avatar stack */}
+                    <div className="flex -space-x-2">
+                      <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=40&h=40&q=60" className="w-7 h-7 rounded-full border-2 border-white object-cover" alt="" />
+                      <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=40&h=40&q=60" className="w-7 h-7 rounded-full border-2 border-white object-cover" alt="" />
+                      <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=40&h=40&q=60" className="w-7 h-7 rounded-full border-2 border-white object-cover" alt="" />
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-0.5 mt-2 justify-end">
+                    {[...Array(5)].map((_, i) => (
+                      <span key={i} className="text-yellow-400 text-sm">★</span>
+                    ))}
+                  </div>
+                  <p className="text-xs mt-1" style={{ color: colors.textLight }}>500+ reviews</p>
+                </div>
+              </div>
+            </div>
           </div>
-
-
         </div>
       </section>
 
@@ -295,11 +381,11 @@ const Home = () => {
       <section className="py-20">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-5 md:px-12 lg:px-16">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold mb-4">
+            <h2 className="text-4xl font-bold mb-4" style={{ color: colors.text }}>
               Perawatan Mobil Profesional<br />
               Dari Kendaraan Harian hingga Finishing Premium
             </h2>
-            <p className="text-gray-600 max-w-2xl mx-auto">
+            <p style={{ color: colors.textLight }} className="max-w-2xl mx-auto">
               Dirancang untuk pemilik mobil harian yang mengutamakan kebersihan, kenyamanan, dan perawatan yang rapi.
             </p>
           </div>
@@ -346,7 +432,7 @@ const Home = () => {
                     <div className="absolute inset-0 bg-black/50 opacity-0 group-hover/card:opacity-60 transition-opacity duration-300 ease-out pointer-events-none" />
 
                     {/* Book Now button top-right */}
-                    <button className="absolute top-4 right-4 bg-white/90 hover:bg-white text-gray-900 px-3 py-1 rounded-full text-xs font-medium transition-colors z-10">
+                    <button className="absolute top-4 right-4 hover:opacity-90 px-3 py-1 rounded-full text-xs font-medium transition-colors z-10" style={{ backgroundColor: colors.base, color: colors.accent }}>
                       Book Now
                     </button>
 
@@ -428,11 +514,11 @@ const Home = () => {
             {/* SLIDE 1: CAFE - Teman Terbaik Saat Menunggu */}
             <div className="w-full flex-shrink-0 px-6">
               <div className="max-w-7xl mx-auto py-12">
-                <div className="rounded-3xl bg-amber-50 p-8 md:p-12">
+                <div className="rounded-3xl p-8 md:p-12" style={{ backgroundColor: colors.base }}>
                   <div className="max-w-4xl mx-auto text-center mb-12">
-                    <div className="inline-block px-3 py-1 rounded-full mb-4 bg-orange-100 text-orange-700 text-xs font-semibold">CAFE MENU</div>
-                    <h3 className="text-3xl md:text-4xl font-bold text-gray-900">Teman Terbaik Saat Menunggu</h3>
-                    <p className="mt-3 text-gray-700 text-lg">Kopi hangat, minuman segar, & makanan yang bikin waktu terasa lebih cepat.</p>
+                    <div className="inline-block px-3 py-1 rounded-full mb-4 text-xs font-semibold" style={{ backgroundColor: colors.accentLight, color: colors.accent }}>CAFE MENU</div>
+                    <h3 className="text-3xl md:text-4xl font-bold" style={{ color: colors.text }}>Teman Terbaik Saat Menunggu</h3>
+                    <p className="mt-3 text-lg" style={{ color: colors.textMuted }}>Kopi hangat, minuman segar, & makanan yang bikin waktu terasa lebih cepat.</p>
                   </div>
 
                   {/* Minimalis 3-card layout */}
@@ -441,13 +527,13 @@ const Home = () => {
                     <div className="group relative bg-white rounded-2xl overflow-hidden w-full md:w-1/3 transition-all duration-500">
                       <div className="relative h-40 overflow-hidden">
                         <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80" alt="Matcha Creamy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                        <div className="absolute top-3 left-3 bg-white/90 text-xs px-2 py-1 rounded-full font-medium text-gray-800">Recommended</div>
+                        <div className="absolute top-3 left-3 bg-white/90 text-xs px-2 py-1 rounded-full font-medium" style={{ color: colors.text }}>Recommended</div>
                       </div>
                       <div className="p-4">
-                        <h4 className="font-bold text-lg">🍵 Matcha Creamy</h4>
-                        <p className="text-sm text-gray-600 mt-1">Lembut, creamy, menenangkan</p>
+                        <h4 className="font-bold text-lg" style={{ color: colors.text }}>🍵 Matcha Creamy</h4>
+                        <p className="text-sm mt-1" style={{ color: colors.textLight }}>Lembut, creamy, menenangkan</p>
                         <div className="mt-3 flex items-center justify-between">
-                          <div className="text-sm font-medium text-gray-800">Rp 18.000</div>
+                          <div className="text-sm font-medium" style={{ color: colors.text }}>Rp 18.000</div>
                         </div>
                       </div>
                     </div>
@@ -456,13 +542,13 @@ const Home = () => {
                     <div className="group relative bg-white rounded-2xl overflow-hidden w-full md:w-1/3 transition-all duration-500 md:scale-110 z-10 shadow-lg">
                       <div className="relative h-48 overflow-hidden">
                         <img src="https://images.unsplash.com/photo-1600891964599-f61ba0e24092?auto=format&fit=crop&w=800&q=80" alt="Mie Ayam Nyaman" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                        <div className="absolute top-3 left-3 bg-white/95 text-xs px-2 py-1 rounded-full font-medium text-gray-900">Best Seller 🔥</div>
+                        <div className="absolute top-3 left-3 bg-white/95 text-xs px-2 py-1 rounded-full font-medium" style={{ color: colors.text }}>Best Seller 🔥</div>
                       </div>
                       <div className="p-4">
-                        <h4 className="font-bold text-lg">🍜 Mie Ayam Nyaman</h4>
-                        <p className="text-sm text-gray-600 mt-1">Gurih manis, hangat</p>
+                        <h4 className="font-bold text-lg" style={{ color: colors.text }}>🍜 Mie Ayam Nyaman</h4>
+                        <p className="text-sm mt-1" style={{ color: colors.textLight }}>Gurih manis, hangat</p>
                         <div className="mt-3 flex items-center justify-between">
-                          <div className="text-sm font-medium text-gray-800">Rp 25.000</div>
+                          <div className="text-sm font-medium" style={{ color: colors.text }}>Rp 25.000</div>
                         </div>
                       </div>
                     </div>
@@ -471,13 +557,13 @@ const Home = () => {
                     <div className="group relative bg-white rounded-2xl overflow-hidden w-full md:w-1/3 transition-all duration-500">
                       <div className="relative h-40 overflow-hidden">
                         <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80" alt="Kopi Gula Aren" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                        <div className="absolute top-3 left-3 bg-white/90 text-xs px-2 py-1 rounded-full font-medium text-gray-800">Favorit</div>
+                        <div className="absolute top-3 left-3 bg-white/90 text-xs px-2 py-1 rounded-full font-medium" style={{ color: colors.text }}>Favorit</div>
                       </div>
                       <div className="p-4">
-                        <h4 className="font-bold text-lg">☕ Kopi Gula Aren</h4>
-                        <p className="text-sm text-gray-600 mt-1">Manis & pahit seimbang</p>
+                        <h4 className="font-bold text-lg" style={{ color: colors.text }}>☕ Kopi Gula Aren</h4>
+                        <p className="text-sm mt-1" style={{ color: colors.textLight }}>Manis & pahit seimbang</p>
                         <div className="mt-3 flex items-center justify-between">
-                          <div className="text-sm font-medium text-gray-800">Rp 15.000</div>
+                          <div className="text-sm font-medium" style={{ color: colors.text }}>Rp 15.000</div>
                         </div>
                       </div>
                     </div>
@@ -485,7 +571,7 @@ const Home = () => {
 
                   {/* CTA */}
                   <div className="text-center mt-10">
-                    <a href="/booking" className="inline-block bg-orange-500 hover:bg-orange-600 text-white px-8 py-3 rounded-full font-semibold transition-all duration-300 hover:scale-105">Pesan Menu</a>
+                    <a href="/booking" className="inline-block text-white px-8 py-3 rounded-full font-semibold transition-all duration-300 hover:scale-105" style={{ backgroundColor: colors.accent }}>Pesan Menu</a>
                   </div>
                 </div>
               </div>
@@ -493,14 +579,14 @@ const Home = () => {
 
             {/* SLIDE 2: PRODUCT - Perawatan Mobil Dimulai dari Produk */}
             <div className="w-full flex-shrink-0 px-6">
-              <div className="max-w-7xl mx-auto py-12" style={{ backgroundColor: '#0E0E0E', borderRadius: '1.5rem', padding: '3rem 1.5rem' }}>
+              <div className="max-w-7xl mx-auto py-12" style={{ backgroundColor: colors.accent, borderRadius: '1.5rem', padding: '3rem 1.5rem' }}>
                 
                 {/* Headline */}
                 <div className="text-center mb-12">
-                  <div className="inline-block px-4 py-2 rounded-full mb-4" style={{ backgroundColor: '#2B2B2B' }}>
-                    <span className="text-xs font-semibold tracking-wider uppercase" style={{ color: '#8C8C8C' }}>Produk Profesional</span>
+                  <div className="inline-block px-4 py-2 rounded-full mb-4" style={{ backgroundColor: 'rgba(255,251,219,0.15)' }}>
+                    <span className="text-xs font-semibold tracking-wider uppercase" style={{ color: 'rgba(255,251,219,0.7)' }}>Produk Profesional</span>
                   </div>
-                  <h2 className="text-3xl md:text-4xl font-bold mb-4" style={{ color: '#F5F1E6' }}>
+                  <h2 className="text-3xl md:text-4xl font-bold mb-4" style={{ color: colors.base }}>
                     Perawatan Mobil Dimulai dari<br/>Produk yang Tepat
                   </h2>
                 </div>
@@ -509,27 +595,27 @@ const Home = () => {
                 <div className="flex flex-col md:flex-row gap-8 mb-10">
                   
                   {/* Product 1: Polish Ban */}
-                  <div className="group flex-1 rounded-2xl overflow-hidden transition-all duration-500" style={{ backgroundColor: '#F5F1E6' }}>
-                    <div className="relative h-60 overflow-hidden" style={{ backgroundColor: '#2B2B2B' }}>
+                  <div className="group flex-1 rounded-2xl overflow-hidden transition-all duration-500" style={{ backgroundColor: colors.base }}>
+                    <div className="relative h-60 overflow-hidden" style={{ backgroundColor: colors.accentLight }}>
                       <img 
                         src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=800&q=80" 
                         alt="Polish Ban Premium" 
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
-                      <div className="absolute top-4 right-4 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur-sm" style={{ backgroundColor: 'rgba(107, 91, 75, 0.9)', color: '#F5F1E6' }}>Premium</div>
+                      <div className="absolute top-4 right-4 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur-sm" style={{ backgroundColor: colors.accent, color: colors.base }}>Premium</div>
                     </div>
                     
                     <div className="p-6">
-                      <h3 className="text-xl font-bold mb-2" style={{ color: '#0E0E0E' }}>Polish Ban Premium</h3>
-                      <p className="mb-4 text-base" style={{ color: '#2B2B2B' }}>Ban hitam pekat, tampilan gagah</p>
-                      <ul className="space-y-2" style={{ color: '#6B5B4B' }}>
+                      <h3 className="text-xl font-bold mb-2" style={{ color: colors.text }}>Polish Ban Premium</h3>
+                      <p className="mb-4 text-base" style={{ color: colors.textMuted }}>Ban hitam pekat, tampilan gagah</p>
+                      <ul className="space-y-2" style={{ color: colors.textLight }}>
                         <li className="flex items-start text-sm">
-                          <span className="mr-2">✓</span>
+                          <span className="mr-2" style={{ color: colors.accent }}>✓</span>
                           <span>Kilap natural (tidak lengket)</span>
                         </li>
                         <li className="flex items-start text-sm">
-                          <span className="mr-2">✓</span>
+                          <span className="mr-2" style={{ color: colors.accent }}>✓</span>
                           <span>Tahan lama & anti kusam</span>
                         </li>
                       </ul>
@@ -537,27 +623,27 @@ const Home = () => {
                   </div>
 
                   {/* Product 2: Shampoo */}
-                  <div className="group flex-1 rounded-2xl overflow-hidden transition-all duration-500" style={{ backgroundColor: '#F5F1E6' }}>
-                    <div className="relative h-60 overflow-hidden" style={{ backgroundColor: '#2B2B2B' }}>
+                  <div className="group flex-1 rounded-2xl overflow-hidden transition-all duration-500" style={{ backgroundColor: colors.base }}>
+                    <div className="relative h-60 overflow-hidden" style={{ backgroundColor: colors.accentLight }}>
                       <img 
                         src="https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=800&q=80" 
                         alt="Shampoo Touchless pH Balance" 
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
-                      <div className="absolute top-4 right-4 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur-sm" style={{ backgroundColor: 'rgba(107, 91, 75, 0.9)', color: '#F5F1E6' }}>pH Balance</div>
+                      <div className="absolute top-4 right-4 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur-sm" style={{ backgroundColor: colors.accent, color: colors.base }}>pH Balance</div>
                     </div>
                     
                     <div className="p-6">
-                      <h3 className="text-xl font-bold mb-2" style={{ color: '#0E0E0E' }}>Shampoo Touchless</h3>
-                      <p className="mb-4 text-base" style={{ color: '#2B2B2B' }}>Bersih maksimal tanpa merusak cat</p>
-                      <ul className="space-y-2" style={{ color: '#6B5B4B' }}>
+                      <h3 className="text-xl font-bold mb-2" style={{ color: colors.text }}>Shampoo Touchless</h3>
+                      <p className="mb-4 text-base" style={{ color: colors.textMuted }}>Bersih maksimal tanpa merusak cat</p>
+                      <ul className="space-y-2" style={{ color: colors.textLight }}>
                         <li className="flex items-start text-sm">
-                          <span className="mr-2">✓</span>
+                          <span className="mr-2" style={{ color: colors.accent }}>✓</span>
                           <span>pH seimbang, aman untuk coating</span>
                         </li>
                         <li className="flex items-start text-sm">
-                          <span className="mr-2">✓</span>
+                          <span className="mr-2" style={{ color: colors.accent }}>✓</span>
                           <span>Angkat kotoran tanpa sentuhan</span>
                         </li>
                       </ul>
@@ -570,7 +656,7 @@ const Home = () => {
                   <a 
                     href="/booking" 
                     className="inline-block px-8 py-3 rounded-full font-semibold text-sm tracking-wide transition-all duration-300 hover:scale-105" 
-                    style={{ backgroundColor: '#F5F1E6', color: '#0E0E0E' }}
+                    style={{ backgroundColor: colors.base, color: colors.accent }}
                   >
                     Booking Layanan Sekarang
                   </a>
@@ -588,7 +674,7 @@ const Home = () => {
             onClick={() => setCarouselIndex(0)}
             className="carousel-indicator w-3 h-3 rounded-full transition-all duration-300"
             style={{
-              backgroundColor: carouselIndex === 0 ? '#F97316' : '#D1D5DB',
+              backgroundColor: carouselIndex === 0 ? colors.accent : '#D1D5DB',
               transform: `scale(${carouselIndex === 0 ? 1.3 : 1})`
             }}
           />
@@ -596,7 +682,7 @@ const Home = () => {
             onClick={() => setCarouselIndex(1)}
             className="carousel-indicator w-3 h-3 rounded-full transition-all duration-300"
             style={{
-              backgroundColor: carouselIndex === 1 ? '#F97316' : '#D1D5DB',
+              backgroundColor: carouselIndex === 1 ? colors.accent : '#D1D5DB',
               transform: `scale(${carouselIndex === 1 ? 1.3 : 1})`
             }}
           />
@@ -606,37 +692,37 @@ const Home = () => {
 
 
       {/* KENAPA PILIH KAMI */}
-      <section className="bg-gray-50 py-20 gsap-section">
+      <section className="py-20 gsap-section" style={{ backgroundColor: colors.base }}>
         <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-10 items-center">
           <div>
-            <h2 className="text-4xl font-bold">Kenapa Pilih Kami</h2>
-            <p className="mt-4 text-gray-600">Layanan cepat, staf berpengalaman, dan hasil yang konsisten membuat pelanggan percaya pada kami.</p>
-            <ul className="mt-6 space-y-3 text-gray-700">
-              <li>✔ Cepat & Rapi — layanan efisien tanpa mengurangi kualitas</li>
-              <li>✔ Alat & Produk Profesional — kami menggunakan bahan berkualitas</li>
-              <li>✔ Garansi Kepuasan — jika tidak puas, kami bantu perbaiki</li>
+            <h2 className="text-4xl font-bold" style={{ color: colors.text }}>Kenapa Pilih Kami</h2>
+            <p className="mt-4" style={{ color: colors.textLight }}>Layanan cepat, staf berpengalaman, dan hasil yang konsisten membuat pelanggan percaya pada kami.</p>
+            <ul className="mt-6 space-y-3" style={{ color: colors.textMuted }}>
+              <li><span style={{ color: colors.accent }}>✔</span> Cepat & Rapi — layanan efisien tanpa mengurangi kualitas</li>
+              <li><span style={{ color: colors.accent }}>✔</span> Alat & Produk Profesional — kami menggunakan bahan berkualitas</li>
+              <li><span style={{ color: colors.accent }}>✔</span> Garansi Kepuasan — jika tidak puas, kami bantu perbaiki</li>
             </ul>
           </div>
 
           <div className="grid grid-cols-3 gap-6 text-center">
             <div>
-              <h3 className="text-3xl font-bold">12,025</h3>
-              <p className="text-gray-500">Pekerjaan Selesai</p>
+              <h3 className="text-3xl font-bold" style={{ color: colors.accent }}>12,025</h3>
+              <p style={{ color: colors.textLight }}>Pekerjaan Selesai</p>
             </div>
             <div>
-              <h3 className="text-3xl font-bold">1,050</h3>
-              <p className="text-gray-500">Staf Profesional</p>
+              <h3 className="text-3xl font-bold" style={{ color: colors.accent }}>1,050</h3>
+              <p style={{ color: colors.textLight }}>Staf Profesional</p>
             </div>
             <div>
-              <h3 className="text-3xl font-bold">10,000+</h3>
-              <p className="text-gray-500">Pelanggan Puas</p>
+              <h3 className="text-3xl font-bold" style={{ color: colors.accent }}>10,000+</h3>
+              <p style={{ color: colors.textLight }}>Pelanggan Puas</p>
             </div>
           </div>
         </div>
       </section>
       {/* CARA BOOKING (3 langkah ringkas) */}
       <section className="max-w-7xl mx-auto px-6 py-20 gsap-section">
-        <h2 className="text-4xl font-bold text-center mb-8">Cara Booking</h2>
+        <h2 className="text-4xl font-bold text-center mb-8" style={{ color: colors.text }}>Cara Booking</h2>
         <div className="grid md:grid-cols-3 gap-6">
           {[
             {step: '1', title: 'Pilih Layanan & Paket', desc: 'Pilih layanan yang Anda butuhkan dan paket yang cocok.'},
@@ -644,21 +730,21 @@ const Home = () => {
             {step: '3', title: 'Datang & Nikmati', desc: 'Datang sesuai jadwal — kami akan merawat kendaraan Anda.'},
           ].map((s) => (
             <div key={s.step} className="bg-white p-6 rounded-2xl shadow text-center">
-              <div className="w-12 h-12 rounded-full bg-orange-500 text-white mx-auto flex items-center justify-center font-bold">{s.step}</div>
-              <h3 className="mt-4 font-semibold">{s.title}</h3>
-              <p className="mt-2 text-sm text-gray-500">{s.desc}</p>
+              <div className="w-12 h-12 rounded-full text-white mx-auto flex items-center justify-center font-bold" style={{ backgroundColor: colors.accent }}>{s.step}</div>
+              <h3 className="mt-4 font-semibold" style={{ color: colors.text }}>{s.title}</h3>
+              <p className="mt-2 text-sm" style={{ color: colors.textLight }}>{s.desc}</p>
             </div>
           ))}
         </div>
         <div className="text-center mt-8">
-          <a href="/booking" className="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-full font-semibold">Booking Sekarang</a>
+          <a href="/booking" className="text-white px-6 py-3 rounded-full font-semibold transition-all duration-300 hover:opacity-90" style={{ backgroundColor: colors.accent }}>Booking Sekarang</a>
         </div>
       </section>
 
       {/* OUR HAPPY CLIENTS - CUSTOMER REVIEWS */}
       <section className="py-20 gsap-section">
         <div className="max-w-7xl mx-auto px-6">
-          <h2 className="text-4xl font-bold text-center mb-12">Our happy clients</h2>
+          <h2 className="text-4xl font-bold text-center mb-12" style={{ color: colors.text }}>Our happy clients</h2>
 
           {/* Reviews Grid */}
           <div className="grid md:grid-cols-3 gap-8">
@@ -686,12 +772,12 @@ const Home = () => {
                 {/* Rating Stars */}
                 <div className="flex gap-1 mb-4">
                   {[...Array(client.rating)].map((_, i) => (
-                    <span key={i} className="text-yellow-400 text-lg">★</span>
+                    <span key={i} style={{ color: colors.accent }} className="text-lg">★</span>
                   ))}
                 </div>
 
                 {/* Review Text */}
-                <p className="text-gray-700 mb-6 text-sm leading-relaxed">"{client.review}"</p>
+                <p className="mb-6 text-sm leading-relaxed" style={{ color: colors.textMuted }}>"{client.review}"</p>
 
                 {/* Client Info */}
                 <div className="flex items-center gap-3 pt-4">
@@ -701,7 +787,7 @@ const Home = () => {
                     className="w-12 h-12 rounded-full object-cover"
                   />
                   <div>
-                    <h4 className="font-semibold text-gray-900 text-sm">{client.name}</h4>
+                    <h4 className="font-semibold text-sm" style={{ color: colors.text }}>{client.name}</h4>
                   </div>
                 </div>
               </div>
@@ -711,12 +797,12 @@ const Home = () => {
       </section>
 
       {/* FINAL CTA */}
-      <section className="bg-orange-500 text-white py-16 gsap-section">
+      <section className="text-white py-16 gsap-section" style={{ backgroundColor: colors.accent }}>
         <div className="max-w-5xl mx-auto px-6 text-center">
           <h2 className="text-3xl font-bold">Siap mobil Anda kinclong?</h2>
           <p className="mt-2 opacity-90">Booking sekarang dan nikmati layanan cepat, rapi, dan terpercaya.</p>
           <div className="mt-6">
-            <a href="/booking" aria-label="Booking Sekarang" className="gsap-cta bg-white text-orange-500 px-6 py-3 rounded-full font-semibold focus:outline-none focus:ring-4 focus:ring-white/30">Booking Sekarang</a>
+            <a href="/booking" aria-label="Booking Sekarang" className="gsap-cta px-6 py-3 rounded-full font-semibold focus:outline-none focus:ring-4 focus:ring-white/30 transition-all duration-300 hover:opacity-90" style={{ backgroundColor: colors.base, color: colors.accent }}>Booking Sekarang</a>
           </div>
         </div>
       </section>
