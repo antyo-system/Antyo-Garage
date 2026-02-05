@@ -9,6 +9,10 @@ const mbersih = new URL('../assets/mbersih.png', import.meta.url).href
 const carwashFoggingImg = new URL('../assets/services/carwash and fogging.jpg', import.meta.url).href
 const nanoBurnImg = new URL('../assets/services/nano burn.jpeg', import.meta.url).href
 const serviceAcImg = new URL('../assets/services/service ac mobil.jfif', import.meta.url).href
+const matchaImg = new URL('../assets/matcha.png', import.meta.url).href
+const mieayamImg = new URL('../assets/mieayam.png', import.meta.url).href
+const kopsuarenImg = new URL('../assets/kopsuaren.png', import.meta.url).href
+const productVideo = new URL('../assets/product.mp4', import.meta.url).href
 
 // 🎨 Color Palette
 const colors = {
@@ -35,10 +39,17 @@ const Home = () => {
   const [expandedServiceId, setExpandedServiceId] = useState<string | null>(null)
   const pageRef = useRef<HTMLDivElement | null>(null)
   const sliderRef = useRef<HTMLDivElement | null>(null)
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+  const videoSectionRef = useRef<HTMLDivElement | null>(null)
   const autoSlideTimeoutRef = useRef<number | null>(null)
   const servicesPausedRef = useRef(false)
   const isMobileRef = useRef(false)
   const [isMobile, setIsMobile] = useState(false)
+  
+  // Video scroll optimization refs
+  const videoTargetTimeRef = useRef(0)
+  const videoCurrentTimeRef = useRef(0)
+  const videoRafRef = useRef<number | null>(null)
   const navigate = useNavigate()
 
   // Detect mobile viewport
@@ -197,6 +208,60 @@ const Home = () => {
     // Advanced GSAP animations & ScrollTrigger (scoped to this page)
     gsap.registerPlugin(ScrollTrigger)
     const ctx = gsap.context(() => {
+      // Video scroll trigger with smooth interpolation
+      if (videoRef.current && videoSectionRef.current) {
+        const video = videoRef.current
+        
+        // Smooth video time updater using requestAnimationFrame
+        const smoothVideoUpdate = () => {
+          if (!videoRef.current) return
+          
+          const target = videoTargetTimeRef.current
+          const current = videoCurrentTimeRef.current
+          
+          // Smooth interpolation (lerp) - adjust 0.08 for smoothness (lower = smoother but slower)
+          const lerpFactor = 0.08
+          const newTime = current + (target - current) * lerpFactor
+          
+          // Only update if difference is significant (reduces unnecessary seeks)
+          if (Math.abs(newTime - current) > 0.01) {
+            videoCurrentTimeRef.current = newTime
+            videoRef.current.currentTime = newTime
+          }
+          
+          videoRafRef.current = requestAnimationFrame(smoothVideoUpdate)
+        }
+        
+        // Wait for video metadata to load
+        const setupVideoScrollTrigger = () => {
+          const videoDuration = video.duration || 10
+          
+          // Initialize refs
+          videoTargetTimeRef.current = 0
+          videoCurrentTimeRef.current = 0
+          
+          // Start the smooth update loop
+          videoRafRef.current = requestAnimationFrame(smoothVideoUpdate)
+          
+          ScrollTrigger.create({
+            trigger: videoSectionRef.current,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: true, // Use true for native smoothing
+            onUpdate: (self) => {
+              // Only update target time, let RAF handle the actual seeking
+              videoTargetTimeRef.current = self.progress * videoDuration
+            },
+          })
+        }
+
+        if (video.readyState >= 1) {
+          setupVideoScrollTrigger()
+        } else {
+          video.addEventListener('loadedmetadata', setupVideoScrollTrigger, { once: true })
+        }
+      }
+
       // Hero timeline (staggered and stronger easing)
       const heroTl = gsap.timeline()
       heroTl.from('.gsap-hero-title', { y: 40, opacity: 0, duration: 0.9, ease: 'power3.out' })
@@ -265,7 +330,13 @@ const Home = () => {
         btn.addEventListener('mouseleave', () => gsap.to(btn, { scale: 1, duration: 0.18 }))
       })
     }, pageRef)
-    return () => ctx.revert()
+    return () => {
+      // Cleanup RAF on unmount
+      if (videoRafRef.current) {
+        cancelAnimationFrame(videoRafRef.current)
+      }
+      ctx.revert()
+    }
   }, [])
 
   return (
@@ -383,11 +454,10 @@ const Home = () => {
         <div className="max-w-[1440px] mx-auto px-4 sm:px-5 md:px-12 lg:px-16">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold mb-4" style={{ color: colors.text }}>
-              Perawatan Mobil Profesional<br />
-              Dari Kendaraan Harian hingga Finishing Premium
+              Perawatan Mobil Profesional
             </h2>
-            <p style={{ color: colors.textLight }} className="max-w-2xl mx-auto">
-              Dirancang untuk pemilik mobil harian yang mengutamakan kebersihan, kenyamanan, dan perawatan yang rapi.
+            <p style={{ color: colors.textLight }} className="max-w-2xl mx-auto text-lg">
+              Bersih. Rapi. Terawat.
             </p>
           </div>
 
@@ -567,15 +637,15 @@ const Home = () => {
                   </div>
 
                   {/* Minimalis 3-card layout */}
-                  <div className="flex flex-col md:flex-row items-end justify-center gap-6">
+                  <div className="flex flex-col md:flex-row items-stretch justify-center gap-6">
                     {/* Left: Matcha */}
-                    <div className="group relative bg-white rounded-2xl overflow-hidden w-full md:w-1/3 transition-all duration-500">
-                      <div className="relative h-40 overflow-hidden">
-                        <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80" alt="Matcha Creamy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                        <div className="absolute top-3 left-3 bg-white/90 text-xs px-2 py-1 rounded-full font-medium" style={{ color: colors.text }}>Recommended</div>
+                    <div className="group relative bg-white rounded-2xl overflow-hidden w-full md:w-1/3 transition-all duration-500 hover:shadow-xl">
+                      <div className="relative overflow-hidden">
+                        <img src={matchaImg} alt="Matcha Latte" className="w-full h-auto transition-transform duration-500 group-hover:scale-105" />
+                        <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm text-xs px-2 py-1 rounded-full font-medium" style={{ color: colors.text }}>Recommended</div>
                       </div>
                       <div className="p-4">
-                        <h4 className="font-bold text-lg" style={{ color: colors.text }}>🍵 Matcha Creamy</h4>
+                        <h4 className="font-bold text-lg" style={{ color: colors.text }}>🍵 Matcha Latte</h4>
                         <p className="text-sm mt-1" style={{ color: colors.textLight }}>Lembut, creamy, menenangkan</p>
                         <div className="mt-3 flex items-center justify-between">
                           <div className="text-sm font-medium" style={{ color: colors.text }}>Rp 18.000</div>
@@ -584,13 +654,13 @@ const Home = () => {
                     </div>
 
                     {/* Center: Mie Ayam (Best Seller) */}
-                    <div className="group relative bg-white rounded-2xl overflow-hidden w-full md:w-1/3 transition-all duration-500 md:scale-110 z-10 shadow-lg">
-                      <div className="relative h-48 overflow-hidden">
-                        <img src="https://images.unsplash.com/photo-1600891964599-f61ba0e24092?auto=format&fit=crop&w=800&q=80" alt="Mie Ayam Nyaman" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                        <div className="absolute top-3 left-3 bg-white/95 text-xs px-2 py-1 rounded-full font-medium" style={{ color: colors.text }}>Best Seller 🔥</div>
+                    <div className="group relative bg-white rounded-2xl overflow-hidden w-full md:w-1/3 transition-all duration-500 md:scale-105 z-10 shadow-xl hover:shadow-2xl">
+                      <div className="relative overflow-hidden">
+                        <img src={mieayamImg} alt="Mie Ayam" className="w-full h-auto transition-transform duration-500 group-hover:scale-105" />
+                        <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-xs px-2 py-1 rounded-full font-medium" style={{ color: colors.text }}>Best Seller 🔥</div>
                       </div>
                       <div className="p-4">
-                        <h4 className="font-bold text-lg" style={{ color: colors.text }}>🍜 Mie Ayam Nyaman</h4>
+                        <h4 className="font-bold text-lg" style={{ color: colors.text }}>🍜 Mie Ayam</h4>
                         <p className="text-sm mt-1" style={{ color: colors.textLight }}>Gurih manis, hangat</p>
                         <div className="mt-3 flex items-center justify-between">
                           <div className="text-sm font-medium" style={{ color: colors.text }}>Rp 25.000</div>
@@ -599,10 +669,10 @@ const Home = () => {
                     </div>
 
                     {/* Right: Kopi Gula Aren */}
-                    <div className="group relative bg-white rounded-2xl overflow-hidden w-full md:w-1/3 transition-all duration-500">
-                      <div className="relative h-40 overflow-hidden">
-                        <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80" alt="Kopi Gula Aren" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                        <div className="absolute top-3 left-3 bg-white/90 text-xs px-2 py-1 rounded-full font-medium" style={{ color: colors.text }}>Favorit</div>
+                    <div className="group relative bg-white rounded-2xl overflow-hidden w-full md:w-1/3 transition-all duration-500 hover:shadow-xl">
+                      <div className="relative overflow-hidden">
+                        <img src={kopsuarenImg} alt="Kopi Gula Aren" className="w-full h-auto transition-transform duration-500 group-hover:scale-105" />
+                        <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm text-xs px-2 py-1 rounded-full font-medium" style={{ color: colors.text }}>Favorit</div>
                       </div>
                       <div className="p-4">
                         <h4 className="font-bold text-lg" style={{ color: colors.text }}>☕ Kopi Gula Aren</h4>
@@ -733,6 +803,43 @@ const Home = () => {
           />
         </div>
 
+      </section>
+
+      {/* SCROLL-TRIGGERED VIDEO SECTION */}
+      <section 
+        ref={videoSectionRef}
+        className="relative w-full h-[200vh]"
+        style={{ backgroundColor: colors.base }}
+      >
+        <div className="sticky top-0 w-full h-screen flex items-center justify-center py-12">
+          <div className="max-w-5xl w-full mx-auto px-6">
+            <div className="relative rounded-3xl overflow-hidden shadow-2xl" style={{ willChange: 'transform' }}>
+              <video
+                ref={videoRef}
+                className="w-full h-auto"
+                src={productVideo}
+                muted
+                playsInline
+                preload="auto"
+                style={{ 
+                  willChange: 'contents',
+                  backfaceVisibility: 'hidden',
+                  transform: 'translateZ(0)'
+                }}
+              />
+              {/* Optional overlay gradient */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
+            </div>
+            
+            {/* Scroll indicator */}
+            <div className="mt-6 flex flex-col items-center gap-2" style={{ color: colors.textLight }}>
+              <span className="text-sm font-medium tracking-wide">Scroll untuk melihat</span>
+              <div className="w-6 h-10 border-2 rounded-full flex justify-center pt-2" style={{ borderColor: colors.accent }}>
+                <div className="w-1.5 h-3 rounded-full animate-bounce" style={{ backgroundColor: colors.accent }} />
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
 
