@@ -424,20 +424,14 @@ const Home = () => {
                       {/* Hover dark overlay */}
                       <div className="absolute inset-0 bg-black/50 opacity-0 group-hover/card:opacity-60 transition-opacity duration-300 ease-out pointer-events-none" />
 
-<<<<<<< HEAD
-                    {/* Book Now button top-right */}
-                    <button className="absolute top-4 right-4 hover:opacity-90 px-3 py-1 rounded-full text-xs font-medium transition-colors z-10" style={{ backgroundColor: colors.base, color: colors.accent }}>
-                      Book Now
-                    </button>
-=======
                       {/* Book Now button top-right */}
                       <button
                         onClick={() => navigate(`/booking`, { state: { service: s } })}
-                        className="absolute top-4 right-4 bg-white/90 hover:bg-white text-gray-900 px-3 py-1 rounded-full text-xs font-medium transition-colors z-10"
+                        className="absolute top-4 right-4 hover:opacity-90 px-3 py-1 rounded-full text-xs font-medium transition-colors z-10"
+                        style={{ backgroundColor: colors.base, color: colors.accent }}
                       >
                         Book Now
                       </button>
->>>>>>> 2ca8f34896d63d8d85c0a79f44db39e1f69dc800
 
                       {/* Text & play icon bottom-left */}
                       <div className="absolute bottom-4 left-4 right-4 z-10">
