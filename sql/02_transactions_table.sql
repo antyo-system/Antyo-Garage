@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS transactions (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   
-  -- Indexes
+  -- Constraints
   CONSTRAINT transaction_amount_positive CHECK (amount > 0)
 );
 
@@ -38,36 +38,11 @@ CREATE INDEX IF NOT EXISTS idx_transactions_created_at ON transactions(created_a
 -- Enable Row Level Security
 ALTER TABLE transactions ENABLE ROW LEVEL SECURITY;
 
--- RLS Policy: Users dapat melihat transaction mereka sendiri
-CREATE POLICY "Users can view their own transactions"
-  ON transactions FOR SELECT
-  USING (
-    EXISTS (
-      SELECT 1 FROM bookings
-      WHERE bookings.id = transactions.booking_id
-      AND bookings.customer_email = auth.jwt() ->> 'email'
-    )
-  );
+-- RLS Policies are handled comprehensively in 06_optimization_rls_policies.sql
+-- Do not create policies here to avoid conflicts
 
--- RLS Policy: Service role dapat insert/update (untuk API)
-CREATE POLICY "Service role can manage transactions"
-  ON transactions FOR ALL
-  USING (auth.role() = 'service_role');
-
--- Update timestamp function
-CREATE OR REPLACE FUNCTION update_transaction_timestamp()
-RETURNS TRIGGER AS $$
-BEGIN
-  NEW.updated_at = NOW();
-  RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-
--- Create trigger untuk updated_at
-CREATE TRIGGER transaction_updated_at_trigger
-  BEFORE UPDATE ON transactions
-  FOR EACH ROW
-  EXECUTE FUNCTION update_transaction_timestamp();
+-- Timestamp triggers are handled comprehensively in 07_optimization_timestamp_triggers.sql
+-- Do not create triggers here to avoid conflicts
 
 -- ============================================================================
 -- MIGRATION NOTES
