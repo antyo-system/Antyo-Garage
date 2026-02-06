@@ -8,12 +8,16 @@ interface Booking {
   customer_email: string
   customer_phone: string
   service_id: string
-  status: 'pending' | 'confirmed' | 'completed' | 'cancelled'
-  scheduled_date: string
+  booking_status: 'pending' | 'confirmed' | 'completed' | 'cancelled'
   time_slot_id: string
   total_price: number
   created_at: string
   updated_at: string
+  time_slots?: {
+    booking_date: string
+    time_start: string
+    time_end: string
+  }
 }
 
 interface Service {
@@ -61,7 +65,7 @@ export default function BookingManagement() {
       
       const filtered = filterStatus === 'all' 
         ? bookingsWithServices 
-        : bookingsWithServices.filter(b => b.status === filterStatus)
+        : bookingsWithServices.filter(b => b.booking_status === filterStatus)
       
       setBookings(filtered)
       setTotalBookings(total)
@@ -170,7 +174,9 @@ export default function BookingManagement() {
                         </div>
                       )}
                     </td>
-                    <td className="px-6 py-4 text-sm text-gray-900">{booking.scheduled_date}</td>
+                    <td className="px-6 py-4 text-sm text-gray-900">
+                      {booking.time_slots?.booking_date || '-'}
+                    </td>
                     <td className="px-6 py-4 text-sm font-semibold text-gray-900">
                       Rp {booking.total_price.toLocaleString('id-ID')}
                     </td>
@@ -187,8 +193,8 @@ export default function BookingManagement() {
                           ))}
                         </select>
                       ) : (
-                        <span className={`px-3 py-1 rounded-full text-sm font-medium ${statusColors[booking.status as keyof typeof statusColors]}`}>
-                          {booking.status}
+                        <span className={`px-3 py-1 rounded-full text-sm font-medium ${statusColors[booking.booking_status as keyof typeof statusColors]}`}>
+                          {booking.booking_status}
                         </span>
                       )}
                     </td>
@@ -212,7 +218,7 @@ export default function BookingManagement() {
                         <button
                           onClick={() => {
                             setEditingId(booking.id)
-                            setNewStatus(booking.status)
+                            setNewStatus(booking.booking_status)
                           }}
                           className="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
                         >

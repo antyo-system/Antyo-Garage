@@ -85,11 +85,6 @@ CREATE POLICY "Public read time_slots"
   FOR SELECT
   USING (true);
 
-CREATE POLICY "Public insert time_slots"
-  ON public.time_slots
-  FOR INSERT
-  WITH CHECK (true);
-
 CREATE POLICY "Admin write time_slots"
   ON public.time_slots
   FOR ALL

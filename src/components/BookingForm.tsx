@@ -285,9 +285,9 @@ export default function BookingForm({ preSelectedService, colors = defaultColors
 
   // Get 30 days ahead for date picker
   function getMaxDate() {
-    const maxDate = new Date()
-    maxDate.setDate(maxDate.getDate() + 30)
-    return maxDate.toISOString().split('T')[0]
+    const now = new Date()
+    const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0)
+    return endOfMonth.toISOString().split('T')[0]
   }
 
   if (loadingServices) {

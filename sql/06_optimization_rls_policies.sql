@@ -150,17 +150,12 @@ CREATE POLICY "Public read time_slots"
   FOR SELECT
   USING (true);
 
--- Public can create time slot bookings (via bookings table)
-CREATE POLICY "Public insert time_slots"
-  ON time_slots
-  FOR INSERT
-  WITH CHECK (true);
-
--- Admin can manage time slots
+-- Admin can manage time slots (insert/update/delete)
 CREATE POLICY "Admin write time_slots"
   ON time_slots
-  FOR UPDATE
-  USING (public.is_admin());
+  FOR ALL
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
 
 -- ============================================================================
 -- OPERATING_HOURS TABLE - RLS POLICIES

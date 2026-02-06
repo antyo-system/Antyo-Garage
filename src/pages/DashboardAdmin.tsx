@@ -2,12 +2,14 @@ import React, { useState } from 'react'
 import BookingManagement from '../components/admin/BookingManagement'
 import PaymentManagement from '../components/admin/PaymentManagement'
 import ServiceManagement from '../components/admin/ServiceManagement'
+import TimeSlotManagement from '../components/admin/TimeSlotManagement'
 
 export default function DashboardAdmin() {
-  const [activeTab, setActiveTab] = useState<'bookings' | 'payments' | 'services'>('bookings')
+  const [activeTab, setActiveTab] = useState<'bookings' | 'payments' | 'services' | 'slots'>('bookings')
 
   const tabs = [
     { id: 'bookings', label: '📅 Booking', icon: '📅' },
+    { id: 'slots', label: '🗓️ Slot', icon: '🗓️' },
     { id: 'payments', label: '💳 Pembayaran', icon: '💳' },
     { id: 'services', label: '🔧 Layanan', icon: '🔧' }
   ]
@@ -46,6 +48,7 @@ export default function DashboardAdmin() {
       {/* Content */}
       <div className="max-w-7xl mx-auto px-4 py-8">
         {activeTab === 'bookings' && <BookingManagement />}
+        {activeTab === 'slots' && <TimeSlotManagement />}
         {activeTab === 'payments' && <PaymentManagement />}
         {activeTab === 'services' && <ServiceManagement />}
       </div>
