@@ -5,7 +5,7 @@ import {
   adminCreateService, 
   adminUpdateService, 
   adminDeleteService 
-} from '../../lib/carwashApi'
+} from '../../lib/api'
 
 interface Service {
   id: string

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { getServiceById, getAvailableTimeSlots, createBooking } from '../lib/carwashApi'
+import { getServiceById, getAvailableTimeSlots, createBooking } from '../lib/api'
 import { useMidtransPayment } from '../hooks/useMidtransPayment'
 
 // Color Palette FINAL

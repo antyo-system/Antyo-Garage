@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import BookingForm from '../components/BookingForm'
 import ServiceCard from '../components/ServiceCard'
-import { getCategories, getServices } from '../lib/carwashApi'
+import { getCategories, getServices } from '../lib/api'
 import { Star, Users, Clock, CheckCircle, TrendingUp, Award, Sparkles, ThumbsUp } from 'lucide-react'
 
 // Color Palette FINAL
