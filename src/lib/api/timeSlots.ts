@@ -299,10 +299,10 @@ export async function adminGenerateMonthTimeSlots() {
             .select()
 
           if (error) {
-            results.push({ date: dateStr, service: service.name, status: 'error', message: error.message })
+            results.push({ date: dateStr, service: service.name, categoryId: service.category_id, durationMinutes: service.duration_minutes, status: 'error', message: error.message })
           } else {
             totalGenerated += slots.length
-            results.push({ date: dateStr, service: service.name, status: 'success', slotsCreated: slots.length })
+            results.push({ date: dateStr, service: service.name, categoryId: service.category_id, durationMinutes: service.duration_minutes, status: 'success', slotsCreated: slots.length })
           }
         }
       }

@@ -963,6 +963,8 @@ export async function adminGenerateMonthTimeSlots() {
             results.push({
               date: dateStr,
               service: service.name,
+              categoryId: service.category_id,
+              durationMinutes: service.duration_minutes,
               status: 'error',
               message: error.message
             })
@@ -971,6 +973,8 @@ export async function adminGenerateMonthTimeSlots() {
             results.push({
               date: dateStr,
               service: service.name,
+              categoryId: service.category_id,
+              durationMinutes: service.duration_minutes,
               status: 'success',
               slotsCreated: slots.length
             })

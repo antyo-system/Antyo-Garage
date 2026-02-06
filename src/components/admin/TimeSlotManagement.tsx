@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { adminGetAllServices, adminGetTimeSlots, adminUpdateTimeSlot } from '../../lib/api'
+import { adminGetAllServices, adminGetTimeSlots, adminUpdateTimeSlot, adminGetAllCategories } from '../../lib/api'
 import GenerateMonthButton from './GenerateMonthButton'
 import TimeSlotList from './TimeSlotList'
 import WalkInBookingForm from './WalkInBookingForm'
@@ -9,6 +9,13 @@ interface Service {
   name: string
   price: number
   duration_minutes: number
+  category_id?: string
+}
+
+interface Category {
+  id: string
+  name: string
+  description: string
 }
 
 interface TimeSlot {
@@ -34,6 +41,7 @@ interface MonthGenerationResult {
 
 export default function TimeSlotManagement() {
   const [services, setServices] = useState<Service[]>([])
+  const [categories, setCategories] = useState<Category[]>([])
   const [selectedServiceId, setSelectedServiceId] = useState('')
   const [selectedDate, setSelectedDate] = useState('')
   const [slots, setSlots] = useState<TimeSlot[]>([])
@@ -57,13 +65,17 @@ export default function TimeSlotManagement() {
   )
 
   useEffect(() => {
-    const loadServices = async () => {
-      const data = await adminGetAllServices()
-      setServices(data)
-      if (data.length > 0) setSelectedServiceId(data[0].id)
+    const loadData = async () => {
+      const [servicesData, categoriesData] = await Promise.all([
+        adminGetAllServices(),
+        adminGetAllCategories()
+      ])
+      setServices(servicesData)
+      setCategories(categoriesData)
+      if (servicesData.length > 0) setSelectedServiceId(servicesData[0].id)
     }
 
-    loadServices()
+    loadData()
   }, [])
 
   useEffect(() => {
@@ -150,11 +162,15 @@ export default function TimeSlotManagement() {
           <details className="text-sm text-blue-800">
             <summary className="cursor-pointer font-medium">Lihat detail per tanggal</summary>
             <div className="mt-2 max-h-40 overflow-y-auto space-y-1 text-xs">
-              {monthGenerationResult.results?.map((r: any, idx: number) => (
-                <div key={idx} className={r.status === 'success' ? 'text-green-700' : 'text-red-700'}>
-                  {r.date} - {r.service}: {r.slotsCreated || 0} slot
-                </div>
-              ))}
+              {monthGenerationResult.results?.map((r: any, idx: number) => {
+                const category = categories.find(c => c.id === r.categoryId)
+                const categoryName = category?.name || r.categoryId || 'Unknown'
+                return (
+                  <div key={idx} className={r.status === 'success' ? 'text-green-700' : 'text-red-700'}>
+                    {r.date} - {r.service} - {categoryName} [{r.durationMinutes} min]: {r.slotsCreated || 0} slot
+                  </div>
+                )
+              })}
             </div>
           </details>
         </div>
