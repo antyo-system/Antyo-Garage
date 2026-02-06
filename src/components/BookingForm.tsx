@@ -2,6 +2,25 @@ import React, { useState, useEffect } from 'react'
 import { getServiceById, getAvailableTimeSlots, createBooking } from '../lib/carwashApi'
 import { useMidtransPayment } from '../hooks/useMidtransPayment'
 
+// Color Palette FINAL
+const defaultColors = {
+  base: '#FFFBDB',              // Off-white hangat
+  text: '#000000',              // Heading
+  textPrimary: 'rgba(0,0,0,0.85)', // Body text
+  textLight: 'rgba(0,0,0,0.6)',    // Text sekunder
+  accent: '#2E4057',            // CTA & interaction
+  white: '#FFFFFF',             // Utility only
+}
+
+interface ColorPalette {
+  base: string
+  text: string
+  textPrimary: string
+  textLight: string
+  accent: string
+  white: string
+}
+
 interface TimeSlot {
   id: string
   time_start: string
@@ -33,9 +52,10 @@ interface Service {
 
 interface BookingFormProps {
   preSelectedService?: string
+  colors?: ColorPalette
 }
 
-export default function BookingForm({ preSelectedService }: BookingFormProps){
+export default function BookingForm({ preSelectedService, colors = defaultColors }: BookingFormProps){
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1)
   const [booking, setBooking] = useState<BookingData>({
     name: '',
@@ -273,20 +293,34 @@ export default function BookingForm({ preSelectedService }: BookingFormProps){
   if (loadingServices) {
     return (
       <div className="text-center py-8">
-        <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-        <p className="text-gray-600 mt-2">Memuat data layanan...</p>
+        <div 
+          className="inline-block animate-spin rounded-full h-8 w-8 border-b-2"
+          style={{ borderColor: colors.accent }}
+        ></div>
+        <p className="mt-2" style={{ color: colors.textLight }}>Memuat data layanan...</p>
       </div>
     )
   }
 
   if (submitMessage) {
     return (
-      <div className={`p-8 rounded-lg text-center ${
-        submitMessage.type === 'success' 
-          ? 'bg-green-50 border border-green-200' 
-          : 'bg-red-50 border border-red-200'
-      }`}>
-        <p className={`${submitMessage.type === 'success' ? 'text-green-800' : 'text-red-800'} whitespace-pre-line`}>
+      <div 
+        className="p-8 rounded-2xl text-center"
+        style={{ 
+          backgroundColor: submitMessage.type === 'success' 
+            ? 'rgba(34, 197, 94, 0.1)' 
+            : 'rgba(239, 68, 68, 0.1)',
+          border: submitMessage.type === 'success'
+            ? '2px solid rgba(34, 197, 94, 0.3)'
+            : '2px solid rgba(239, 68, 68, 0.3)'
+        }}
+      >
+        <p 
+          className="whitespace-pre-line"
+          style={{ 
+            color: submitMessage.type === 'success' ? '#166534' : '#DC2626'
+          }}
+        >
           {submitMessage.text}
         </p>
       </div>
@@ -301,13 +335,14 @@ export default function BookingForm({ preSelectedService }: BookingFormProps){
           {[1, 2, 3, 4, 5].map(s => (
             <div
               key={s}
-              className={`flex-1 h-2 mx-1 rounded-full transition-colors ${
-                s <= step ? 'bg-blue-600' : 'bg-gray-300'
-              }`}
+              className="flex-1 h-2 mx-1 rounded-full transition-colors"
+              style={{ 
+                backgroundColor: s <= step ? colors.accent : 'rgba(46,64,87,0.1)'
+              }}
             />
           ))}
         </div>
-        <div className="flex justify-between text-xs text-gray-600">
+        <div className="flex justify-between text-xs" style={{ color: colors.textLight }}>
           <span>Layanan</span>
           <span>Jadwal</span>
           <span>Kendaraan</span>
@@ -319,26 +354,39 @@ export default function BookingForm({ preSelectedService }: BookingFormProps){
       {/* STEP 1: Pilih Layanan */}
       {step === 1 && (
         <div>
-          <h2 className="text-xl font-bold mb-4">Layanan Terpilih</h2>
+          <h2 className="text-xl font-bold mb-4" style={{ color: colors.text }}>Layanan Terpilih</h2>
           {selectedService ? (
-            <div className="border-2 border-blue-600 bg-blue-50 rounded-lg p-4 mb-4">
-              <div className="font-semibold text-lg">{selectedService.name}</div>
-              <div className="text-sm text-gray-600 mt-1">{selectedService.description}</div>
-              <div className="mt-3 flex gap-4">
+            <div 
+              className="rounded-2xl p-5 mb-4"
+              style={{ 
+                backgroundColor: colors.white,
+                border: '1px solid rgba(46,64,87,0.12)'
+              }}
+            >
+              <div className="font-semibold text-lg" style={{ color: colors.text }}>{selectedService.name}</div>
+              <div className="text-sm mt-1" style={{ color: colors.textLight }}>{selectedService.description}</div>
+              <div className="mt-3 flex gap-6">
                 <div>
-                  <span className="text-gray-600">Harga:</span>
-                  <div className="font-bold text-blue-600">Rp {selectedService.price.toLocaleString('id-ID')}</div>
+                  <span style={{ color: colors.textLight }}>Harga:</span>
+                  <div className="font-bold" style={{ color: colors.accent }}>Rp {selectedService.price.toLocaleString('id-ID')}</div>
                 </div>
                 <div>
-                  <span className="text-gray-600">Durasi:</span>
-                  <div className="font-bold">{selectedService.duration_minutes} menit</div>
+                  <span style={{ color: colors.textLight }}>Durasi:</span>
+                  <div className="font-bold" style={{ color: colors.text }}>{selectedService.duration_minutes} menit</div>
                 </div>
               </div>
             </div>
           ) : (
-            <p className="text-red-600 mb-4">Silakan pilih layanan di halaman sebelumnya</p>
+            <p className="mb-4" style={{ color: '#DC2626' }}>Silakan pilih layanan di halaman sebelumnya</p>
           )}
-          <p className="text-sm text-gray-600 bg-blue-50 p-3 rounded">
+          <p 
+            className="text-sm p-4 rounded-xl"
+            style={{ 
+              backgroundColor: colors.white,
+              color: colors.textPrimary,
+              border: '1px solid rgba(46,64,87,0.12)'
+            }}
+          >
             ℹ️ Layanan yang Anda pilih sudah ditampilkan di atas.
           </p>
         </div>
@@ -347,9 +395,9 @@ export default function BookingForm({ preSelectedService }: BookingFormProps){
       {/* STEP 2: Pilih Jadwal */}
       {step === 2 && (
         <div>
-          <h2 className="text-xl font-bold mb-4">Pilih Jadwal</h2>
+          <h2 className="text-xl font-bold mb-4" style={{ color: colors.text }}>Pilih Jadwal</h2>
           <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Tanggal</label>
+            <label className="block text-sm font-medium mb-2" style={{ color: colors.textPrimary }}>Tanggal</label>
             <input
               type="date"
               value={booking.date}
@@ -357,17 +405,27 @@ export default function BookingForm({ preSelectedService }: BookingFormProps){
               min={getTodayDate()}
               max={getMaxDate()}
               required
-              className="w-full border rounded px-3 py-2"
+              className="w-full rounded-xl px-4 py-3 transition-all focus:outline-none focus:ring-2"
+              style={{ 
+                border: `2px solid ${'rgba(46,64,87,0.1)'}`,
+                backgroundColor: colors.base,
+                color: colors.text
+              }}
+              onFocus={(e) => e.currentTarget.style.borderColor = colors.accent}
+              onBlur={(e) => e.currentTarget.style.borderColor = 'rgba(46,64,87,0.1)'}
             />
           </div>
 
           {booking.date && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Jam</label>
+              <label className="block text-sm font-medium mb-2" style={{ color: colors.textPrimary }}>Jam</label>
               {loadingSlots ? (
                 <div className="text-center py-4">
-                  <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
-                  <p className="text-gray-600 mt-2 text-sm">Memuat jadwal tersedia...</p>
+                  <div 
+                    className="inline-block animate-spin rounded-full h-6 w-6 border-b-2"
+                    style={{ borderColor: colors.accent }}
+                  ></div>
+                  <p className="mt-2 text-sm" style={{ color: colors.textLight }}>Memuat jadwal tersedia...</p>
                 </div>
               ) : timeSlots.length > 0 ? (
                 <div className="grid grid-cols-4 gap-2">
@@ -377,13 +435,22 @@ export default function BookingForm({ preSelectedService }: BookingFormProps){
                       type="button"
                       disabled={!slot.is_available}
                       onClick={() => handleChange('time', slot.time_start)}
-                      className={`p-2 text-sm rounded border-2 transition-all ${
-                        booking.time === slot.time_start
-                          ? 'border-blue-600 bg-blue-600 text-white'
-                          : slot.is_available
-                          ? 'border-gray-300 hover:border-blue-600'
-                          : 'border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed'
-                      }`}
+                      className="p-3 text-sm rounded-xl transition-all"
+                      style={{
+                        backgroundColor: booking.time === slot.time_start 
+                          ? colors.accent 
+                          : slot.is_available 
+                            ? colors.base 
+                            : 'rgba(46,64,87,0.1)',
+                        color: booking.time === slot.time_start 
+                          ? colors.white 
+                          : slot.is_available 
+                            ? colors.text 
+                            : colors.textLight,
+                        border: `2px solid ${booking.time === slot.time_start ? colors.accent : 'rgba(46,64,87,0.1)'}`,
+                        cursor: slot.is_available ? 'pointer' : 'not-allowed',
+                        opacity: slot.is_available ? 1 : 0.6
+                      }}
                     >
                       {slot.time_start}
                       {!slot.is_available && <div className="text-xs">Penuh</div>}
@@ -391,7 +458,13 @@ export default function BookingForm({ preSelectedService }: BookingFormProps){
                   ))}
                 </div>
               ) : (
-                <p className="text-gray-600 bg-yellow-50 p-3 rounded">
+                <p 
+                  className="p-4 rounded-xl"
+                  style={{ 
+                    backgroundColor: 'rgba(46,64,87,0.1)',
+                    color: colors.textPrimary
+                  }}
+                >
                   ℹ️ Tidak ada jadwal tersedia untuk tanggal ini. Pilih tanggal lain.
                 </p>
               )}
@@ -403,15 +476,22 @@ export default function BookingForm({ preSelectedService }: BookingFormProps){
       {/* STEP 3: Detail Kendaraan */}
       {step === 3 && (
         <div>
-          <h2 className="text-xl font-bold mb-4">Detail Kendaraan</h2>
+          <h2 className="text-xl font-bold mb-4" style={{ color: colors.text }}>Detail Kendaraan</h2>
           
           <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Tipe Kendaraan *</label>
+            <label className="block text-sm font-medium mb-2" style={{ color: colors.textPrimary }}>Tipe Kendaraan *</label>
             <select
               value={booking.carType}
               onChange={e => handleChange('carType', e.target.value)}
               required
-              className="w-full border rounded px-3 py-2"
+              className="w-full rounded-xl px-4 py-3 transition-all focus:outline-none focus:ring-2"
+              style={{ 
+                border: `2px solid ${'rgba(46,64,87,0.1)'}`,
+                backgroundColor: colors.base,
+                color: colors.text
+              }}
+              onFocus={(e) => e.currentTarget.style.borderColor = colors.accent}
+              onBlur={(e) => e.currentTarget.style.borderColor = 'rgba(46,64,87,0.1)'}
             >
               <option value="">- Pilih Tipe -</option>
               <option value="mobil">Mobil Penumpang</option>
@@ -424,36 +504,57 @@ export default function BookingForm({ preSelectedService }: BookingFormProps){
 
           <div className="grid grid-cols-2 gap-4 mb-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Plat Nomor *</label>
+              <label className="block text-sm font-medium mb-2" style={{ color: colors.textPrimary }}>Plat Nomor *</label>
               <input
                 type="text"
                 value={booking.carPlate}
                 onChange={e => handleChange('carPlate', e.target.value.toUpperCase())}
                 placeholder="AB 1234 CD"
                 required
-                className="w-full border rounded px-3 py-2 uppercase"
+                className="w-full rounded-xl px-4 py-3 uppercase transition-all focus:outline-none focus:ring-2"
+                style={{ 
+                  border: `2px solid ${'rgba(46,64,87,0.1)'}`,
+                  backgroundColor: colors.base,
+                  color: colors.text
+                }}
+                onFocus={(e) => e.currentTarget.style.borderColor = colors.accent}
+                onBlur={(e) => e.currentTarget.style.borderColor = 'rgba(46,64,87,0.1)'}
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Warna</label>
+              <label className="block text-sm font-medium mb-2" style={{ color: colors.textPrimary }}>Warna</label>
               <input
                 type="text"
                 value={booking.carColor}
                 onChange={e => handleChange('carColor', e.target.value)}
                 placeholder="Putih"
-                className="w-full border rounded px-3 py-2"
+                className="w-full rounded-xl px-4 py-3 transition-all focus:outline-none focus:ring-2"
+                style={{ 
+                  border: `2px solid ${'rgba(46,64,87,0.1)'}`,
+                  backgroundColor: colors.base,
+                  color: colors.text
+                }}
+                onFocus={(e) => e.currentTarget.style.borderColor = colors.accent}
+                onBlur={(e) => e.currentTarget.style.borderColor = 'rgba(46,64,87,0.1)'}
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Catatan Khusus</label>
+            <label className="block text-sm font-medium mb-2" style={{ color: colors.textPrimary }}>Catatan Khusus</label>
             <textarea
               value={booking.notes}
               onChange={e => handleChange('notes', e.target.value)}
               placeholder="Misal: Ada kerusakan di... atau permintaan khusus..."
               rows={3}
-              className="w-full border rounded px-3 py-2 text-sm"
+              className="w-full rounded-xl px-4 py-3 text-sm transition-all focus:outline-none focus:ring-2"
+              style={{ 
+                border: `2px solid ${'rgba(46,64,87,0.1)'}`,
+                backgroundColor: colors.base,
+                color: colors.text
+              }}
+              onFocus={(e) => e.currentTarget.style.borderColor = colors.accent}
+              onBlur={(e) => e.currentTarget.style.borderColor = 'rgba(46,64,87,0.1)'}
             />
           </div>
         </div>
@@ -462,87 +563,129 @@ export default function BookingForm({ preSelectedService }: BookingFormProps){
       {/* STEP 4: Data Kontak */}
       {step === 4 && (
         <div>
-          <h2 className="text-xl font-bold mb-4">Data Kontak</h2>
+          <h2 className="text-xl font-bold mb-4" style={{ color: colors.text }}>Data Kontak</h2>
           
           <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap *</label>
+            <label className="block text-sm font-medium mb-2" style={{ color: colors.textPrimary }}>Nama Lengkap *</label>
             <input
               type="text"
               value={booking.name}
               onChange={e => handleChange('name', e.target.value)}
               required
-              className="w-full border rounded px-3 py-2"
+              className="w-full rounded-xl px-4 py-3 transition-all focus:outline-none focus:ring-2"
+              style={{ 
+                border: `2px solid ${'rgba(46,64,87,0.1)'}`,
+                backgroundColor: colors.base,
+                color: colors.text
+              }}
+              onFocus={(e) => e.currentTarget.style.borderColor = colors.accent}
+              onBlur={(e) => e.currentTarget.style.borderColor = 'rgba(46,64,87,0.1)'}
             />
           </div>
 
           <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Nomor Telepon *</label>
+            <label className="block text-sm font-medium mb-2" style={{ color: colors.textPrimary }}>Nomor Telepon *</label>
             <input
               type="tel"
               value={booking.phone}
               onChange={e => handleChange('phone', e.target.value)}
               placeholder="0812345678"
               required
-              className="w-full border rounded px-3 py-2"
+              className="w-full rounded-xl px-4 py-3 transition-all focus:outline-none focus:ring-2"
+              style={{ 
+                border: `2px solid ${'rgba(46,64,87,0.1)'}`,
+                backgroundColor: colors.base,
+                color: colors.text
+              }}
+              onFocus={(e) => e.currentTarget.style.borderColor = colors.accent}
+              onBlur={(e) => e.currentTarget.style.borderColor = 'rgba(46,64,87,0.1)'}
             />
           </div>
 
           <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Email *</label>
+            <label className="block text-sm font-medium mb-2" style={{ color: colors.textPrimary }}>Email *</label>
             <input
               type="email"
               value={booking.email}
               onChange={e => handleChange('email', e.target.value)}
               required
-              className="w-full border rounded px-3 py-2"
+              className="w-full rounded-xl px-4 py-3 transition-all focus:outline-none focus:ring-2"
+              style={{ 
+                border: `2px solid ${'rgba(46,64,87,0.1)'}`,
+                backgroundColor: colors.base,
+                color: colors.text
+              }}
+              onFocus={(e) => e.currentTarget.style.borderColor = colors.accent}
+              onBlur={(e) => e.currentTarget.style.borderColor = 'rgba(46,64,87,0.1)'}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Metode Pembayaran</label>
+            <label className="block text-sm font-medium mb-2" style={{ color: colors.textPrimary }}>Metode Pembayaran</label>
             <div className="space-y-2">
-              <label className="flex items-center p-3 border-2 rounded cursor-pointer" style={{borderColor: booking.paymentMethod === 'snap' ? '#2563eb' : '#d1d5db', backgroundColor: booking.paymentMethod === 'snap' ? '#eff6ff' : 'white'}}>
+              <label 
+                className="flex items-center p-4 rounded-xl cursor-pointer transition-all"
+                style={{
+                  border: `2px solid ${booking.paymentMethod === 'snap' ? colors.accent : 'rgba(46,64,87,0.1)'}`,
+                  backgroundColor: booking.paymentMethod === 'snap' ? 'rgba(46,64,87,0.1)' : colors.base
+                }}
+              >
                 <input
                   type="radio"
                   name="payment"
                   value="snap"
                   checked={booking.paymentMethod === 'snap'}
                   onChange={e => handleChange('paymentMethod', e.target.value)}
-                  className="mr-2"
+                  className="mr-3"
+                  style={{ accentColor: colors.accent }}
                 />
                 <div>
-                  <div className="font-semibold text-sm">💳 Midtrans (Kartu Kredit, E-Wallet)</div>
-                  <div className="text-xs text-gray-500">Bayar online dengan Snap payment gateway (aman & terpercaya)</div>
+                  <div className="font-semibold text-sm" style={{ color: colors.text }}>💳 Midtrans (Kartu Kredit, E-Wallet)</div>
+                  <div className="text-xs" style={{ color: colors.textLight }}>Bayar online dengan Snap payment gateway (aman & terpercaya)</div>
                 </div>
               </label>
 
-              <label className="flex items-center p-3 border-2 rounded cursor-pointer" style={{borderColor: booking.paymentMethod === 'transfer' ? '#2563eb' : '#d1d5db', backgroundColor: booking.paymentMethod === 'transfer' ? '#eff6ff' : 'white'}}>
+              <label 
+                className="flex items-center p-4 rounded-xl cursor-pointer transition-all"
+                style={{
+                  border: `2px solid ${booking.paymentMethod === 'transfer' ? colors.accent : 'rgba(46,64,87,0.1)'}`,
+                  backgroundColor: booking.paymentMethod === 'transfer' ? 'rgba(46,64,87,0.1)' : colors.base
+                }}
+              >
                 <input
                   type="radio"
                   name="payment"
                   value="transfer"
                   checked={booking.paymentMethod === 'transfer'}
                   onChange={e => handleChange('paymentMethod', e.target.value)}
-                  className="mr-2"
+                  className="mr-3"
+                  style={{ accentColor: colors.accent }}
                 />
                 <div>
-                  <div className="font-semibold text-sm">🏦 Transfer Bank</div>
-                  <div className="text-xs text-gray-500">Transfer manual ke rekening kami (akan dikonfirmasi)</div>
+                  <div className="font-semibold text-sm" style={{ color: colors.text }}>🏦 Transfer Bank</div>
+                  <div className="text-xs" style={{ color: colors.textLight }}>Transfer manual ke rekening kami (akan dikonfirmasi)</div>
                 </div>
               </label>
 
-              <label className="flex items-center p-3 border-2 rounded cursor-pointer" style={{borderColor: booking.paymentMethod === 'cash' ? '#2563eb' : '#d1d5db', backgroundColor: booking.paymentMethod === 'cash' ? '#eff6ff' : 'white'}}>
+              <label 
+                className="flex items-center p-4 rounded-xl cursor-pointer transition-all"
+                style={{
+                  border: `2px solid ${booking.paymentMethod === 'cash' ? colors.accent : 'rgba(46,64,87,0.1)'}`,
+                  backgroundColor: booking.paymentMethod === 'cash' ? 'rgba(46,64,87,0.1)' : colors.base
+                }}
+              >
                 <input
                   type="radio"
                   name="payment"
                   value="cash"
                   checked={booking.paymentMethod === 'cash'}
                   onChange={e => handleChange('paymentMethod', e.target.value)}
-                  className="mr-2"
+                  className="mr-3"
+                  style={{ accentColor: colors.accent }}
                 />
                 <div>
-                  <div className="font-semibold text-sm">💰 Bayar di Tempat</div>
-                  <div className="text-xs text-gray-500">Bayar langsung saat layanan dimulai</div>
+                  <div className="font-semibold text-sm" style={{ color: colors.text }}>💰 Bayar di Tempat</div>
+                  <div className="text-xs" style={{ color: colors.textLight }}>Bayar langsung saat layanan dimulai</div>
                 </div>
               </label>
             </div>
@@ -553,47 +696,73 @@ export default function BookingForm({ preSelectedService }: BookingFormProps){
       {/* STEP 5: Review */}
       {step === 5 && selectedService && (
         <div>
-          <h2 className="text-xl font-bold mb-4">Ringkasan Booking</h2>
+          <h2 className="text-xl font-bold mb-4" style={{ color: colors.text }}>Ringkasan Booking</h2>
           
-          <div className="bg-gray-50 p-4 rounded-lg space-y-3 mb-4">
+          <div 
+            className="p-5 rounded-2xl space-y-3 mb-4"
+            style={{ backgroundColor: 'rgba(46,64,87,0.1)' }}
+          >
             <div className="flex justify-between">
-              <span className="text-gray-600">Layanan:</span>
-              <span className="font-semibold">{selectedService.name}</span>
+              <span style={{ color: colors.textLight }}>Layanan:</span>
+              <span className="font-semibold" style={{ color: colors.text }}>{selectedService.name}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-600">Durasi:</span>
-              <span className="font-semibold">{selectedService.duration_minutes} menit</span>
+              <span style={{ color: colors.textLight }}>Durasi:</span>
+              <span className="font-semibold" style={{ color: colors.text }}>{selectedService.duration_minutes} menit</span>
             </div>
-            <div className="border-t pt-3 flex justify-between text-lg font-bold">
-              <span>Total:</span>
-              <span className="text-blue-600">Rp {selectedService.price.toLocaleString('id-ID')}</span>
+            <div 
+              className="pt-3 flex justify-between text-lg font-bold"
+              style={{ borderTop: `1px solid ${colors.accent}` }}
+            >
+              <span style={{ color: colors.text }}>Total:</span>
+              <span style={{ color: colors.accent }}>Rp {selectedService.price.toLocaleString('id-ID')}</span>
             </div>
           </div>
 
-          <div className="bg-blue-50 p-4 rounded-lg space-y-2 mb-4 text-sm">
-            <div><strong>Tanggal:</strong> {booking.date}</div>
-            <div><strong>Jam:</strong> {booking.time}</div>
-            <div><strong>Kendaraan:</strong> {booking.carType} - {booking.carPlate}</div>
-            <div><strong>Warna:</strong> {booking.carColor}</div>
-            <div><strong>Nama:</strong> {booking.name}</div>
-            <div><strong>Telepon:</strong> {booking.phone}</div>
-            <div><strong>Email:</strong> {booking.email}</div>
-            {booking.notes && <div><strong>Catatan:</strong> {booking.notes}</div>}
-            <div><strong>Pembayaran:</strong> {
+          <div 
+            className="p-5 rounded-2xl space-y-2 mb-4 text-sm"
+            style={{ 
+              backgroundColor: 'rgba(46,64,87,0.1)',
+              border: `1px solid ${colors.accent}`
+            }}
+          >
+            <div><strong style={{ color: colors.text }}>Tanggal:</strong> <span style={{ color: colors.textPrimary }}>{booking.date}</span></div>
+            <div><strong style={{ color: colors.text }}>Jam:</strong> <span style={{ color: colors.textPrimary }}>{booking.time}</span></div>
+            <div><strong style={{ color: colors.text }}>Kendaraan:</strong> <span style={{ color: colors.textPrimary }}>{booking.carType} - {booking.carPlate}</span></div>
+            <div><strong style={{ color: colors.text }}>Warna:</strong> <span style={{ color: colors.textPrimary }}>{booking.carColor}</span></div>
+            <div><strong style={{ color: colors.text }}>Nama:</strong> <span style={{ color: colors.textPrimary }}>{booking.name}</span></div>
+            <div><strong style={{ color: colors.text }}>Telepon:</strong> <span style={{ color: colors.textPrimary }}>{booking.phone}</span></div>
+            <div><strong style={{ color: colors.text }}>Email:</strong> <span style={{ color: colors.textPrimary }}>{booking.email}</span></div>
+            {booking.notes && <div><strong style={{ color: colors.text }}>Catatan:</strong> <span style={{ color: colors.textPrimary }}>{booking.notes}</span></div>}
+            <div><strong style={{ color: colors.text }}>Pembayaran:</strong> <span style={{ color: colors.textPrimary }}>{
               booking.paymentMethod === 'transfer' ? 'Transfer Bank' :
               booking.paymentMethod === 'cash' ? 'Bayar di Tempat' :
               'Midtrans (Online)'
-            }</div>
+            }</span></div>
           </div>
 
           {booking.paymentMethod === 'snap' && (
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-blue-800 mb-4">
+            <div 
+              className="rounded-xl p-4 text-xs mb-4"
+              style={{ 
+                backgroundColor: 'rgba(46,64,87,0.1)',
+                border: `1px solid ${colors.accent}`,
+                color: colors.textPrimary
+              }}
+            >
               ℹ️ Setelah klik Konfirmasi, Anda akan diarahkan ke halaman pembayaran Midtrans untuk menyelesaikan pembayaran dengan aman.
             </div>
           )}
 
           {paymentError && (
-            <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-xs text-red-800 mb-4">
+            <div 
+              className="rounded-xl p-4 text-xs mb-4"
+              style={{ 
+                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                border: '1px solid rgba(239, 68, 68, 0.3)',
+                color: '#DC2626'
+              }}
+            >
               ⚠️ {paymentError}
             </div>
           )}
@@ -601,12 +770,28 @@ export default function BookingForm({ preSelectedService }: BookingFormProps){
       )}
 
       {/* Navigation Buttons */}
-      <div className="flex justify-between gap-4 pt-6 border-t">
+      <div 
+        className="flex justify-between gap-4 pt-6"
+        style={{ borderTop: `1px solid ${'rgba(46,64,87,0.1)'}` }}
+      >
         <button
           type="button"
           onClick={handlePrev}
           disabled={step === 1}
-          className="px-6 py-2 border rounded text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-6 py-3 rounded-xl font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          style={{ 
+            border: `2px solid ${'rgba(46,64,87,0.1)'}`,
+            backgroundColor: 'transparent',
+            color: colors.text
+          }}
+          onMouseEnter={(e) => {
+            if (step !== 1) {
+              e.currentTarget.style.backgroundColor = 'rgba(46,64,87,0.1)'
+            }
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = 'transparent'
+          }}
         >
           Kembali
         </button>
@@ -621,7 +806,17 @@ export default function BookingForm({ preSelectedService }: BookingFormProps){
               (step === 3 && !booking.carType) ||
               (step === 4 && (!booking.name || !booking.phone || !booking.email))
             }
-            className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-6 py-3 rounded-xl font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            style={{ 
+              backgroundColor: colors.accent,
+              color: colors.white
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = '#1D2A3A'
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = colors.accent
+            }}
           >
             Lanjut
           </button>
@@ -629,7 +824,19 @@ export default function BookingForm({ preSelectedService }: BookingFormProps){
           <button
             type="submit"
             disabled={submitting || isPaymentLoading}
-            className="px-6 py-2 bg-green-600 text-white rounded hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-6 py-3 rounded-xl font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            style={{ 
+              backgroundColor: '#16a34a',
+              color: '#ffffff'
+            }}
+            onMouseEnter={(e) => {
+              if (!submitting && !isPaymentLoading) {
+                e.currentTarget.style.backgroundColor = '#15803d'
+              }
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = '#16a34a'
+            }}
           >
             {submitting || isPaymentLoading ? 'Memproses...' : '✓ Konfirmasi Booking'}
           </button>

@@ -179,9 +179,9 @@ export default function Header() {
 
               {/* Blog */}
               <Link 
-                to="/gallery" 
+                to="/blog" 
                 className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
-                  isActive('/gallery') ? 'bg-gray-100' : 'hover:bg-gray-50'
+                  isActive('/blog') ? 'bg-gray-100' : 'hover:bg-gray-50'
                 }`}
                 style={{ color: colors.text }}
               >
@@ -401,10 +401,10 @@ export default function Header() {
 
               {/* Blog */}
               <Link 
-                to="/gallery" 
+                to="/blog" 
                 onClick={() => setMobileOpen(false)} 
                 className={`block px-4 py-3 rounded-xl text-base font-medium transition-colors ${
-                  isActive('/gallery') ? 'bg-white shadow-sm' : 'hover:bg-white/50'
+                  isActive('/blog') ? 'bg-white shadow-sm' : 'hover:bg-white/50'
                 }`}
                 style={{ color: colors.text }}
               >

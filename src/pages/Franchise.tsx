@@ -1,25 +1,34 @@
 import React from 'react'
-import { CheckCircle, TrendingUp, Users, Award } from 'lucide-react'
+import { CheckCircle, TrendingUp, Users, Award, Briefcase, MapPin, Phone, Mail, ArrowRight, Building2 } from 'lucide-react'
+
+const colors = {
+  base: '#FFFBDB',
+  text: '#000000',
+  textPrimary: 'rgba(0,0,0,0.85)',
+  textLight: 'rgba(0,0,0,0.6)',
+  accent: '#2E4057',
+  white: '#FFFFFF',
+}
 
 const Franchise = () => {
   const benefits = [
     {
-      icon: <TrendingUp size={32} className="text-blue-600" />,
+      icon: <TrendingUp size={28} style={{ color: colors.accent }} />,
       title: 'Potensi Keuntungan Tinggi',
       description: 'Investasi dengan ROI yang menarik dan pertumbuhan bisnis yang terukur'
     },
     {
-      icon: <Award size={32} className="text-blue-600" />,
+      icon: <Award size={28} style={{ color: colors.accent }} />,
       title: 'Brand Terkenal',
       description: 'Gunakan brand IA Garage yang sudah terpercaya di pasar'
     },
     {
-      icon: <Users size={32} className="text-blue-600" />,
+      icon: <Users size={28} style={{ color: colors.accent }} />,
       title: 'Support Penuh',
       description: 'Tim support yang siap membantu dalam marketing dan operasional'
     },
     {
-      icon: <CheckCircle size={32} className="text-blue-600" />,
+      icon: <CheckCircle size={28} style={{ color: colors.accent }} />,
       title: 'Training Komprehensif',
       description: 'Pelatihan lengkap dari operasional hingga customer service'
     },
@@ -74,69 +83,154 @@ const Franchise = () => {
   ]
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen" style={{ backgroundColor: colors.base }}>
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-16">
-        <div className="max-w-6xl mx-auto px-4">
-          <h1 className="text-5xl font-bold mb-4">Bergabunglah dengan IA Garage</h1>
-          <p className="text-xl text-blue-100">
-            Peluang bisnis menguntungkan di industri carwash yang terus berkembang
+      <section className="py-20" style={{ backgroundColor: colors.accent }}>
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="flex items-center gap-3 mb-4">
+            <Building2 size={36} style={{ color: colors.white }} />
+            <span 
+              className="px-4 py-1.5 rounded-full text-sm font-semibold"
+              style={{ backgroundColor: 'rgba(255,251,219,0.2)', color: colors.white }}
+            >
+              Franchise Opportunity
+            </span>
+          </div>
+          <h1 
+            className="text-4xl md:text-5xl font-bold mb-4"
+            style={{ color: colors.white }}
+          >
+            Bergabunglah dengan IA Garage
+          </h1>
+          <p 
+            className="text-lg md:text-xl max-w-2xl mb-8"
+            style={{ color: 'rgba(255,251,219,0.85)' }}
+          >
+            Peluang bisnis menguntungkan di industri carwash yang terus berkembang. Mulai bisnis dengan brand terpercaya!
           </p>
+          <div className="flex flex-wrap gap-6">
+            <div className="flex items-center gap-2" style={{ color: colors.white }}>
+              <Briefcase size={20} />
+              <span>50+ Outlet</span>
+            </div>
+            <div className="flex items-center gap-2" style={{ color: colors.white }}>
+              <MapPin size={20} />
+              <span>Seluruh Indonesia</span>
+            </div>
+            <div className="flex items-center gap-2" style={{ color: colors.white }}>
+              <TrendingUp size={20} />
+              <span>ROI 18-24 Bulan</span>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Benefits Section */}
-      <section className="max-w-6xl mx-auto px-4 py-12">
-        <h2 className="text-3xl font-bold text-gray-900 mb-8">Keuntungan Menjadi Franchisee</h2>
+      <section className="max-w-6xl mx-auto px-6 py-16">
+        <div className="text-center mb-10">
+          <h2 
+            className="text-3xl md:text-4xl font-bold mb-3"
+            style={{ color: colors.text }}
+          >
+            Keuntungan Menjadi Franchisee
+          </h2>
+          <p style={{ color: colors.textLight }}>Nikmati berbagai keuntungan bergabung dengan jaringan IA Garage</p>
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {benefits.map((benefit, idx) => (
-            <div key={idx} className="bg-white rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow">
-              <div className="mb-4">{benefit.icon}</div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2">{benefit.title}</h3>
-              <p className="text-gray-600 text-sm">{benefit.description}</p>
+            <div 
+              key={idx} 
+              className="p-6 rounded-2xl transition-all hover:shadow-lg"
+              style={{ 
+                backgroundColor: colors.white,
+                border: '1px solid rgba(46,64,87,0.1)',
+                boxShadow: '0 4px 20px rgba(46,64,87,0.08)'
+              }}
+            >
+              <div 
+                className="w-14 h-14 rounded-xl flex items-center justify-center mb-4"
+                style={{ backgroundColor: 'rgba(46,64,87,0.1)' }}
+              >
+                {benefit.icon}
+              </div>
+              <h3 
+                className="text-lg font-bold mb-2"
+                style={{ color: colors.text }}
+              >
+                {benefit.title}
+              </h3>
+              <p className="text-sm" style={{ color: colors.textPrimary }}>{benefit.description}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* Packages Section */}
-      <section className="bg-white py-12">
-        <div className="max-w-6xl mx-auto px-4">
-          <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">Paket Franchise</h2>
+      <section className="py-16" style={{ backgroundColor: 'rgba(46,64,87,0.05)' }}>
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="text-center mb-10">
+            <h2 
+              className="text-3xl md:text-4xl font-bold mb-3"
+              style={{ color: colors.text }}
+            >
+              Paket Franchise
+            </h2>
+            <p style={{ color: colors.textLight }}>Pilih paket yang sesuai dengan budget dan target bisnis Anda</p>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {franchisePackages.map((pkg, idx) => (
               <div
                 key={idx}
-                className={`rounded-lg shadow-lg overflow-hidden transition-transform hover:scale-105 ${
-                  pkg.featured ? 'ring-2 ring-blue-600 md:scale-105' : ''
+                className={`rounded-2xl overflow-hidden transition-all hover:shadow-xl ${
+                  pkg.featured ? 'md:scale-105' : ''
                 }`}
+                style={{ 
+                  backgroundColor: colors.white,
+                  border: pkg.featured ? `2px solid ${colors.accent}` : '1px solid rgba(46,64,87,0.1)',
+                  boxShadow: '0 4px 20px rgba(46,64,87,0.08)'
+                }}
               >
                 {pkg.featured && (
-                  <div className="bg-blue-600 text-white py-2 text-center font-bold">
+                  <div 
+                    className="py-2.5 text-center font-bold text-sm"
+                    style={{ backgroundColor: colors.accent, color: colors.white }}
+                  >
                     ⭐ PALING POPULER
                   </div>
                 )}
-                <div className={`p-6 ${pkg.featured ? 'bg-blue-50' : 'bg-white'}`}>
-                  <h3 className="text-2xl font-bold text-gray-900 mb-2">{pkg.name}</h3>
-                  <p className="text-3xl font-bold text-blue-600 mb-6">{pkg.price}</p>
+                <div className="p-6">
+                  <h3 
+                    className="text-2xl font-bold mb-2"
+                    style={{ color: colors.text }}
+                  >
+                    {pkg.name}
+                  </h3>
+                  <p 
+                    className="text-3xl font-bold mb-6"
+                    style={{ color: colors.accent }}
+                  >
+                    {pkg.price}
+                  </p>
 
                   <div className="space-y-3 mb-6">
                     {pkg.includes.map((item, i) => (
-                      <div key={i} className="flex items-center gap-2">
-                        <CheckCircle size={20} className="text-green-500 flex-shrink-0" />
-                        <span className="text-gray-700 text-sm">{item}</span>
+                      <div key={i} className="flex items-center gap-3">
+                        <CheckCircle size={18} style={{ color: colors.accent }} className="flex-shrink-0" />
+                        <span className="text-sm" style={{ color: colors.textPrimary }}>{item}</span>
                       </div>
                     ))}
                   </div>
 
                   <button
-                    className={`w-full py-3 rounded-lg font-semibold transition-colors ${
-                      pkg.featured
-                        ? 'bg-blue-600 text-white hover:bg-blue-700'
-                        : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
-                    }`}
+                    className="w-full py-3.5 rounded-xl font-semibold transition-all hover:shadow-lg flex items-center justify-center gap-2"
+                    style={{
+                      backgroundColor: pkg.featured ? colors.accent : colors.white,
+                      color: pkg.featured ? colors.white : colors.accent,
+                      border: pkg.featured ? 'none' : '1px solid rgba(46,64,87,0.15)'
+                    }}
                   >
                     Hubungi Kami
+                    <ArrowRight size={18} />
                   </button>
                 </div>
               </div>
@@ -146,16 +240,34 @@ const Franchise = () => {
       </section>
 
       {/* Requirements Section */}
-      <section className="max-w-6xl mx-auto px-4 py-12">
-        <h2 className="text-3xl font-bold text-gray-900 mb-8">Syarat & Ketentuan</h2>
-        <div className="bg-white rounded-lg shadow-lg p-8">
-          <div className="space-y-3">
+      <section className="max-w-6xl mx-auto px-6 py-16">
+        <div className="text-center mb-10">
+          <h2 
+            className="text-3xl md:text-4xl font-bold mb-3"
+            style={{ color: colors.text }}
+          >
+            Syarat & Ketentuan
+          </h2>
+          <p style={{ color: colors.textLight }}>Persyaratan untuk menjadi mitra franchise IA Garage</p>
+        </div>
+        <div 
+          className="rounded-2xl p-8"
+          style={{ 
+            backgroundColor: colors.white,
+            border: '1px solid rgba(46,64,87,0.1)',
+            boxShadow: '0 4px 20px rgba(46,64,87,0.08)'
+          }}
+        >
+          <div className="space-y-4">
             {requirements.map((req, idx) => (
               <div key={idx} className="flex items-start gap-4">
-                <div className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold">
+                <div 
+                  className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold"
+                  style={{ backgroundColor: colors.accent, color: colors.white }}
+                >
                   {idx + 1}
                 </div>
-                <p className="text-gray-700 pt-0.5">{req}</p>
+                <p className="pt-1" style={{ color: colors.textPrimary }}>{req}</p>
               </div>
             ))}
           </div>
@@ -163,10 +275,18 @@ const Franchise = () => {
       </section>
 
       {/* How It Works */}
-      <section className="bg-blue-50 py-12">
-        <div className="max-w-6xl mx-auto px-4">
-          <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">Proses Bergabung</h2>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <section className="py-16" style={{ backgroundColor: 'rgba(46,64,87,0.05)' }}>
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="text-center mb-10">
+            <h2 
+              className="text-3xl md:text-4xl font-bold mb-3"
+              style={{ color: colors.text }}
+            >
+              Proses Bergabung
+            </h2>
+            <p style={{ color: colors.textLight }}>4 langkah mudah untuk memulai bisnis franchise Anda</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             {[
               { step: 1, title: 'Konsultasi', desc: 'Diskusi potensi bisnis Anda' },
               { step: 2, title: 'Evaluasi', desc: 'Review kelayakan lokasi & modal' },
@@ -174,15 +294,28 @@ const Franchise = () => {
               { step: 4, title: 'Setup', desc: 'Instalasi & training penuh' },
             ].map((item) => (
               <div key={item.step} className="relative">
-                <div className="bg-white rounded-lg p-6 text-center shadow-lg">
-                  <div className="w-12 h-12 bg-blue-600 text-white rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">
+                <div 
+                  className="rounded-2xl p-6 text-center"
+                  style={{ 
+                    backgroundColor: colors.white,
+                    border: '1px solid rgba(46,64,87,0.1)',
+                    boxShadow: '0 4px 20px rgba(46,64,87,0.08)'
+                  }}
+                >
+                  <div 
+                    className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold"
+                    style={{ backgroundColor: colors.accent, color: colors.white }}
+                  >
                     {item.step}
                   </div>
-                  <h3 className="font-bold text-gray-900 mb-2">{item.title}</h3>
-                  <p className="text-sm text-gray-600">{item.desc}</p>
+                  <h3 className="font-bold mb-2" style={{ color: colors.text }}>{item.title}</h3>
+                  <p className="text-sm" style={{ color: colors.textPrimary }}>{item.desc}</p>
                 </div>
                 {item.step < 4 && (
-                  <div className="hidden md:block absolute -right-2 top-1/2 transform -translate-y-1/2 text-blue-600 text-2xl">
+                  <div 
+                    className="hidden md:block absolute -right-3 top-1/2 transform -translate-y-1/2 text-2xl"
+                    style={{ color: colors.accent }}
+                  >
                     →
                   </div>
                 )}
@@ -193,18 +326,41 @@ const Franchise = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-12">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <h2 className="text-3xl font-bold mb-4">Siap Memulai Bisnis Anda?</h2>
-          <p className="text-xl text-blue-100 mb-8">
+      <section className="py-16" style={{ backgroundColor: colors.accent }}>
+        <div className="max-w-4xl mx-auto px-6 text-center">
+          <h2 
+            className="text-3xl md:text-4xl font-bold mb-4"
+            style={{ color: colors.white }}
+          >
+            Siap Memulai Bisnis Anda?
+          </h2>
+          <p 
+            className="text-lg mb-8"
+            style={{ color: 'rgba(255,251,219,0.85)' }}
+          >
             Hubungi tim kami sekarang untuk mendapatkan informasi lengkap tentang peluang franchise IA Garage
           </p>
           <div className="flex flex-col md:flex-row gap-4 justify-center">
-            <button className="bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
-              📞 Hubungi Kami
+            <button 
+              className="px-8 py-3.5 rounded-xl font-semibold transition-all hover:shadow-lg flex items-center justify-center gap-2"
+              style={{ 
+                backgroundColor: colors.white,
+                color: colors.accent
+              }}
+            >
+              <Phone size={18} />
+              Hubungi Kami
             </button>
-            <button className="bg-blue-500 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-400 transition-colors">
-              📧 Email Inquiry
+            <button 
+              className="px-8 py-3.5 rounded-xl font-semibold transition-all flex items-center justify-center gap-2"
+              style={{ 
+                backgroundColor: colors.white,
+                color: colors.accent,
+                border: '1px solid rgba(255,255,255,0.3)'
+              }}
+            >
+              <Mail size={18} />
+              Email Inquiry
             </button>
           </div>
         </div>

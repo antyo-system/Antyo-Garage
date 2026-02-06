@@ -15,6 +15,7 @@ import PaymentStatus from './pages/PaymentStatus'
 import Franchise from './pages/Franchise'
 import Product from './pages/Product'
 import Training from './pages/Training'
+import Blog from './pages/Blog'
 import ProtectedRoute from './components/ProtectedRoute'
 import DashboardUser from './pages/DashboardUser'
 import DashboardAdmin from './pages/DashboardAdmin'
@@ -68,6 +69,7 @@ export default function App(){
                 <Route path="/gallery" element={<Gallery/>} />
                 <Route path="/produk" element={<Product/>} />
                 <Route path="/training" element={<Training/>} />
+                <Route path="/blog" element={<Blog/>} />
                 <Route path="/franchise" element={<Franchise/>} />
                 <Route path="/about" element={<About/>} />
                 <Route path="/contact" element={<Contact/>} />

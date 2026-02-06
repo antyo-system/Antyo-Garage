@@ -1,5 +1,14 @@
-import React, { useState } from 'react'
-import { Clock, Users, Award, BookOpen, CheckCircle } from 'lucide-react'
+import React, { useState, useMemo } from 'react'
+import { Clock, Users, Award, BookOpen, CheckCircle, GraduationCap, Calendar, ArrowRight, X, Check, AlertCircle, TrendingUp } from 'lucide-react'
+
+const colors = {
+  base: '#FFFBDB',
+  text: '#000000',
+  textPrimary: 'rgba(0,0,0,0.85)',
+  textLight: 'rgba(0,0,0,0.6)',
+  accent: '#2E4057',
+  white: '#FFFFFF',
+}
 
 interface TrainingProgram {
   id: string
@@ -17,6 +26,17 @@ interface TrainingProgram {
 
 const Training = () => {
   const [selectedLevel, setSelectedLevel] = useState<string | null>(null)
+  const [viewMode, setViewMode] = useState<'grid' | 'compact'>('grid')
+  const [expandedProgram, setExpandedProgram] = useState<string | null>(null)
+  const [selectedProgram, setSelectedProgram] = useState<TrainingProgram | null>(null)
+  const [comparisonList, setComparisonList] = useState<string[]>([])
+  const [showComparison, setShowComparison] = useState(false)
+  const [enrollmentForm, setEnrollmentForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    message: ''
+  })
 
   const programs: TrainingProgram[] = [
     {
@@ -176,106 +196,260 @@ const Training = () => {
   ]
 
   const levels = Array.from(new Set(programs.map(p => p.level)))
-  const filteredPrograms = selectedLevel
-    ? programs.filter(p => p.level === selectedLevel)
-    : programs
+  const filteredPrograms = useMemo(() => {
+    return selectedLevel
+      ? programs.filter(p => p.level === selectedLevel)
+      : programs
+  }, [selectedLevel, programs])
+  
+  const toggleComparison = (programId: string) => {
+    setComparisonList(prev => 
+      prev.includes(programId) 
+        ? prev.filter(id => id !== programId)
+        : prev.length < 3 ? [...prev, programId] : prev
+    )
+  }
+  
+  const comparedPrograms = programs.filter(p => comparisonList.includes(p.id))
+  
+  const handleEnroll = (program: TrainingProgram) => {
+    setSelectedProgram(program)
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen" style={{ backgroundColor: colors.base }}>
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-12">
-        <div className="max-w-6xl mx-auto px-4">
-          <h1 className="text-4xl font-bold mb-4">Program Pelatihan Profesional</h1>
-          <p className="text-blue-100 text-lg">
-            Tingkatkan skill dan expertise Anda dengan program training komprehensif dari IA Garage
+      <section className="py-20" style={{ backgroundColor: colors.accent }}>
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="flex items-center gap-3 mb-4">
+            <GraduationCap size={40} style={{ color: colors.white }} />
+            <span 
+              className="px-4 py-1.5 rounded-full text-sm font-semibold"
+              style={{ backgroundColor: 'rgba(255,251,219,0.2)', color: colors.white }}
+            >
+              Professional Training Center
+            </span>
+          </div>
+          <h1 
+            className="text-4xl md:text-5xl font-bold mb-4"
+            style={{ color: colors.white }}
+          >
+            Program Pelatihan Profesional
+          </h1>
+          <p 
+            className="text-lg md:text-xl max-w-2xl"
+            style={{ color: 'rgba(255,251,219,0.85)' }}
+          >
+            Tingkatkan skill dan expertise Anda dengan program training komprehensif dari IA Garage. Dari pemula hingga expert!
           </p>
+          <div className="flex flex-wrap gap-6 mt-8">
+            <div className="flex items-center gap-2" style={{ color: colors.white }}>
+              <Users size={20} />
+              <span>500+ Alumni Sukses</span>
+            </div>
+            <div className="flex items-center gap-2" style={{ color: colors.white }}>
+              <Award size={20} />
+              <span>Sertifikat Resmi</span>
+            </div>
+            <div className="flex items-center gap-2" style={{ color: colors.white }}>
+              <BookOpen size={20} />
+              <span>6 Program Tersedia</span>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Training Section */}
-      <section className="max-w-6xl mx-auto px-4 py-12">
-        {/* Level Filter */}
-        <div className="mb-8 flex flex-wrap gap-3">
-          <button
-            onClick={() => setSelectedLevel(null)}
-            className={`px-6 py-2 rounded-full font-medium transition-all ${
-              selectedLevel === null
-                ? 'bg-blue-600 text-white'
-                : 'bg-white text-gray-700 border border-gray-300 hover:border-blue-600'
-            }`}
+      <section className="max-w-7xl mx-auto px-6 py-16">
+        {/* Section Header */}
+        <div className="text-center mb-10">
+          <h2 
+            className="text-3xl md:text-4xl font-bold mb-3"
+            style={{ color: colors.text }}
           >
-            Semua Program
-          </button>
-          {levels.map(level => (
-            <button
-              key={level}
-              onClick={() => setSelectedLevel(level)}
-              className={`px-6 py-2 rounded-full font-medium transition-all ${
-                selectedLevel === level
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white text-gray-700 border border-gray-300 hover:border-blue-600'
-              }`}
-            >
-              {level}
-            </button>
-          ))}
+            Pilih Program Training
+          </h2>
+          <p style={{ color: colors.textLight }}>Temukan program yang sesuai dengan kebutuhan dan level Anda</p>
         </div>
 
-        {/* Programs Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {filteredPrograms.map(program => (
-            <div key={program.id} className="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
+        {/* Filter and View Controls */}
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          {/* Level Filter */}
+          <div className="flex flex-wrap gap-3">
+            <button
+              onClick={() => setSelectedLevel(null)}
+              className="px-6 py-2.5 rounded-full font-semibold transition-all"
+              style={{
+                backgroundColor: selectedLevel === null ? colors.accent : colors.white,
+                color: selectedLevel === null ? colors.white : colors.textPrimary,
+                border: `2px solid ${selectedLevel === null ? colors.accent : colors.accent}`,
+              }}
+            >
+              Semua Program ({programs.length})
+            </button>
+            {levels.map(level => (
+              <button
+                key={level}
+                onClick={() => setSelectedLevel(level)}
+                className="px-6 py-2.5 rounded-full font-semibold transition-all"
+                style={{
+                  backgroundColor: selectedLevel === level ? colors.accent : colors.white,
+                  color: selectedLevel === level ? colors.white : colors.textPrimary,
+                  border: `2px solid ${selectedLevel === level ? colors.accent : colors.accent}`,
+                }}
+              >
+                {level}
+              </button>
+            ))}
+          </div>
+          
+          {/* View Mode Toggle */}
+          <div className="flex items-center gap-2">
+            {comparisonList.length > 0 && (
+              <button
+                onClick={() => setShowComparison(true)}
+                className="px-4 py-2.5 rounded-xl font-medium transition-all flex items-center gap-2"
+                style={{
+                  backgroundColor: colors.accent,
+                  color: colors.white,
+                }}
+              >
+                <TrendingUp size={18} />
+                Bandingkan ({comparisonList.length})
+              </button>
+            )}
+            <button
+              onClick={() => setViewMode(viewMode === 'grid' ? 'compact' : 'grid')}
+              className="px-4 py-2.5 rounded-xl font-medium transition-all"
+              style={{
+                backgroundColor: colors.white,
+                border: `2px solid ${colors.accent}`,
+                color: colors.accent,
+              }}
+            >
+              {viewMode === 'grid' ? 'Tampilan Ringkas' : 'Tampilan Detail'}
+            </button>
+          </div>
+        </div>
+
+        {/* Programs Grid/Compact */}
+        {viewMode === 'grid' ? (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {filteredPrograms.map(program => (
+              <div 
+                key={program.id} 
+                className="rounded-2xl overflow-hidden transition-all hover:shadow-2xl relative"
+                style={{ 
+                  backgroundColor: colors.white,
+                  border: '1px solid rgba(46,64,87,0.1)',
+                  boxShadow: '0 4px 20px rgba(46,64,87,0.08)'
+                }}
+              >
+                {/* Comparison Checkbox */}
+                <div className="absolute top-4 right-4 z-10">
+                  <button
+                    onClick={() => toggleComparison(program.id)}
+                    className="w-8 h-8 rounded-lg flex items-center justify-center transition-all"
+                    style={{
+                      backgroundColor: comparisonList.includes(program.id) ? colors.accent : colors.white,
+                      border: `2px solid ${colors.accent}`,
+                    }}
+                  >
+                    {comparisonList.includes(program.id) && (
+                      <Check size={16} style={{ color: colors.white }} />
+                    )}
+                  </button>
+                </div>
               {/* Header */}
-              <div className="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-6">
+              <div className="p-6" style={{ backgroundColor: colors.accent }}>
                 <div className="flex items-start justify-between mb-4">
                   <div>
-                    <h3 className="text-2xl font-bold mb-2">{program.name}</h3>
-                    <span className="inline-block bg-blue-400 text-xs font-bold px-3 py-1 rounded-full">
+                    <h3 
+                      className="text-xl md:text-2xl font-bold mb-2"
+                      style={{ color: colors.white }}
+                    >
+                      {program.name}
+                    </h3>
+                    <span 
+                      className="inline-block text-xs font-bold px-3 py-1 rounded-full"
+                      style={{ backgroundColor: 'rgba(255,251,219,0.25)', color: colors.white }}
+                    >
                       {program.level}
                     </span>
                   </div>
                   <div className="text-right">
-                    <p className="text-3xl font-bold">{program.price}</p>
-                    <p className="text-sm text-blue-100">Investasi Terbaik</p>
+                    <p 
+                      className="text-2xl md:text-3xl font-bold"
+                      style={{ color: colors.white }}
+                    >
+                      {program.price}
+                    </p>
+                    <p 
+                      className="text-sm"
+                      style={{ color: 'rgba(255,251,219,0.7)' }}
+                    >
+                      Investasi Terbaik
+                    </p>
                   </div>
                 </div>
-                <p className="text-blue-100">{program.description}</p>
+                <p style={{ color: 'rgba(255,251,219,0.85)' }}>{program.description}</p>
               </div>
 
               {/* Body */}
               <div className="p-6">
                 {/* Info Grid */}
                 <div className="grid grid-cols-2 gap-4 mb-6">
-                  <div className="flex items-center gap-2">
-                    <Clock size={20} className="text-blue-600" />
+                  <div className="flex items-center gap-3">
+                    <div 
+                      className="w-10 h-10 rounded-lg flex items-center justify-center"
+                      style={{ backgroundColor: 'rgba(46,64,87,0.1)' }}
+                    >
+                      <Clock size={20} style={{ color: colors.accent }} />
+                    </div>
                     <div>
-                      <p className="text-xs text-gray-600">Durasi</p>
-                      <p className="font-semibold text-gray-900">{program.duration}</p>
+                      <p className="text-xs" style={{ color: colors.textLight }}>Durasi</p>
+                      <p className="font-semibold" style={{ color: colors.text }}>{program.duration}</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Users size={20} className="text-blue-600" />
+                  <div className="flex items-center gap-3">
+                    <div 
+                      className="w-10 h-10 rounded-lg flex items-center justify-center"
+                      style={{ backgroundColor: 'rgba(46,64,87,0.1)' }}
+                    >
+                      <Users size={20} style={{ color: colors.accent }} />
+                    </div>
                     <div>
-                      <p className="text-xs text-gray-600">Peserta</p>
-                      <p className="font-semibold text-gray-900">Max {program.participants}</p>
+                      <p className="text-xs" style={{ color: colors.textLight }}>Peserta</p>
+                      <p className="font-semibold" style={{ color: colors.text }}>Max {program.participants}</p>
                     </div>
                   </div>
-                  <div className="col-span-2">
-                    <p className="text-xs text-gray-600">Jadwal</p>
-                    <p className="font-semibold text-gray-900">📅 {program.schedule}</p>
+                  <div className="col-span-2 flex items-center gap-3">
+                    <div 
+                      className="w-10 h-10 rounded-lg flex items-center justify-center"
+                      style={{ backgroundColor: 'rgba(46,64,87,0.1)' }}
+                    >
+                      <Calendar size={20} style={{ color: colors.accent }} />
+                    </div>
+                    <div>
+                      <p className="text-xs" style={{ color: colors.textLight }}>Jadwal</p>
+                      <p className="font-semibold" style={{ color: colors.text }}>{program.schedule}</p>
+                    </div>
                   </div>
                 </div>
 
                 {/* Modules */}
                 <div className="mb-6">
-                  <h4 className="font-bold text-gray-900 mb-3 flex items-center gap-2">
-                    <BookOpen size={18} className="text-blue-600" />
+                  <h4 
+                    className="font-bold mb-3 flex items-center gap-2"
+                    style={{ color: colors.text }}
+                  >
+                    <BookOpen size={18} style={{ color: colors.accent }} />
                     Modul Pembelajaran
                   </h4>
                   <ul className="space-y-2">
                     {program.modules.map((module, idx) => (
-                      <li key={idx} className="flex items-start gap-2 text-sm text-gray-700">
-                        <span className="text-blue-600 mt-1">✓</span>
+                      <li key={idx} className="flex items-start gap-2 text-sm" style={{ color: colors.textPrimary }}>
+                        <span style={{ color: colors.accent }} className="mt-0.5">✓</span>
                         <span>{module}</span>
                       </li>
                     ))}
@@ -283,15 +457,21 @@ const Training = () => {
                 </div>
 
                 {/* Benefits */}
-                <div className="mb-6 pb-6 border-b border-gray-200">
-                  <h4 className="font-bold text-gray-900 mb-3 flex items-center gap-2">
-                    <Award size={18} className="text-green-600" />
+                <div 
+                  className="mb-6 pb-6"
+                  style={{ borderBottom: '1px solid rgba(46,64,87,0.1)' }}
+                >
+                  <h4 
+                    className="font-bold mb-3 flex items-center gap-2"
+                    style={{ color: colors.text }}
+                  >
+                    <Award size={18} style={{ color: colors.accent }} />
                     Benefit
                   </h4>
                   <ul className="space-y-2">
                     {program.benefits.map((benefit, idx) => (
-                      <li key={idx} className="flex items-start gap-2 text-sm text-gray-700">
-                        <CheckCircle size={16} className="text-green-600 mt-0.5 flex-shrink-0" />
+                      <li key={idx} className="flex items-start gap-2 text-sm" style={{ color: colors.textPrimary }}>
+                        <CheckCircle size={16} style={{ color: colors.accent }} className="mt-0.5 flex-shrink-0" />
                         <span>{benefit}</span>
                       </li>
                     ))}
@@ -300,24 +480,397 @@ const Training = () => {
 
                 {/* Instructors */}
                 <div className="mb-6">
-                  <p className="text-sm text-gray-600 mb-2">👨‍🏫 Instruktur</p>
-                  <p className="font-semibold text-gray-900">{program.instructors}</p>
+                  <p className="text-sm mb-2" style={{ color: colors.textLight }}>👨‍🏫 Instruktur</p>
+                  <p className="font-semibold" style={{ color: colors.text }}>{program.instructors}</p>
                 </div>
 
                 {/* Enroll Button */}
-                <button className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors">
+                <button 
+                  onClick={() => handleEnroll(program)}
+                  className="w-full py-3.5 rounded-xl font-semibold transition-all hover:shadow-lg flex items-center justify-center gap-2"
+                  style={{ 
+                    backgroundColor: colors.accent,
+                    color: colors.white
+                  }}
+                >
                   Daftar Sekarang
+                  <ArrowRight size={18} />
                 </button>
               </div>
             </div>
           ))}
         </div>
+        ) : (
+          /* Compact View */
+          <div className="space-y-4">
+            {filteredPrograms.map(program => (
+              <div
+                key={program.id}
+                className="rounded-2xl overflow-hidden transition-all"
+                style={{
+                  backgroundColor: colors.white,
+                  border: '1px solid rgba(46,64,87,0.1)',
+                }}
+              >
+                {/* Compact Header */}
+                <div 
+                  className="p-6 cursor-pointer hover:bg-opacity-95 transition-all"
+                  onClick={() => setExpandedProgram(expandedProgram === program.id ? null : program.id)}
+                >
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-2">
+                        <h3 className="text-xl font-bold" style={{ color: colors.text }}>
+                          {program.name}
+                        </h3>
+                        <span 
+                          className="text-xs font-bold px-3 py-1 rounded-full"
+                          style={{ backgroundColor: 'rgba(46,64,87,0.1)', color: colors.accent }}
+                        >
+                          {program.level}
+                        </span>
+                      </div>
+                      <p className="text-sm mb-3" style={{ color: colors.textLight }}>
+                        {program.description}
+                      </p>
+                      <div className="flex flex-wrap gap-4 text-sm">
+                        <span className="flex items-center gap-2" style={{ color: colors.textPrimary }}>
+                          <Clock size={16} style={{ color: colors.accent }} />
+                          {program.duration}
+                        </span>
+                        <span className="flex items-center gap-2" style={{ color: colors.textPrimary }}>
+                          <Users size={16} style={{ color: colors.accent }} />
+                          Max {program.participants}
+                        </span>
+                        <span className="flex items-center gap-2" style={{ color: colors.textPrimary }}>
+                          <Calendar size={16} style={{ color: colors.accent }} />
+                          {program.schedule}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-3xl font-bold" style={{ color: colors.accent }}>
+                        {program.price}
+                      </p>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleEnroll(program)
+                        }}
+                        className="mt-2 px-6 py-2 rounded-xl font-semibold transition-all"
+                        style={{
+                          backgroundColor: colors.accent,
+                          color: colors.white,
+                        }}
+                      >
+                        Daftar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Expandable Details */}
+                {expandedProgram === program.id && (
+                  <div 
+                    className="px-6 pb-6 space-y-4"
+                    style={{ borderTop: '1px solid rgba(46,64,87,0.1)' }}
+                  >
+                    <div className="grid md:grid-cols-2 gap-6 pt-4">
+                      {/* Modules */}
+                      <div>
+                        <h4 className="font-bold mb-3 flex items-center gap-2" style={{ color: colors.text }}>
+                          <BookOpen size={18} style={{ color: colors.accent }} />
+                          Modul Pembelajaran
+                        </h4>
+                        <ul className="space-y-2">
+                          {program.modules.map((module, idx) => (
+                            <li key={idx} className="flex items-start gap-2 text-sm" style={{ color: colors.textPrimary }}>
+                              <span style={{ color: colors.accent }} className="mt-0.5">✓</span>
+                              <span>{module}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      
+                      {/* Benefits */}
+                      <div>
+                        <h4 className="font-bold mb-3 flex items-center gap-2" style={{ color: colors.text }}>
+                          <Award size={18} style={{ color: colors.accent }} />
+                          Benefit
+                        </h4>
+                        <ul className="space-y-2">
+                          {program.benefits.map((benefit, idx) => (
+                            <li key={idx} className="flex items-start gap-2 text-sm" style={{ color: colors.textPrimary }}>
+                              <CheckCircle size={16} style={{ color: colors.accent }} className="mt-0.5 flex-shrink-0" />
+                              <span>{benefit}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                    
+                    <div className="pt-2">
+                      <p className="text-sm" style={{ color: colors.textLight }}>
+                        👨‍🏫 <strong>Instruktur:</strong> {program.instructors}
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
+      {/* Comparison Modal */}
+      {showComparison && comparedPrograms.length > 0 && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}
+          onClick={() => setShowComparison(false)}
+        >
+          <div
+            className="max-w-6xl w-full max-h-[90vh] overflow-y-auto rounded-3xl"
+            style={{ backgroundColor: colors.base }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="sticky top-0 z-10 flex items-center justify-between p-6" style={{ backgroundColor: colors.base, borderBottom: '1px solid rgba(46,64,87,0.1)' }}>
+              <h2 className="text-2xl font-bold" style={{ color: colors.text }}>
+                Perbandingan Program
+              </h2>
+              <button
+                onClick={() => setShowComparison(false)}
+                className="p-2 rounded-full hover:bg-gray-100 transition-colors"
+              >
+                <X size={24} style={{ color: colors.text }} />
+              </button>
+            </div>
+            
+            <div className="p-6">
+              <div className="grid gap-6" style={{ gridTemplateColumns: `repeat(${comparedPrograms.length}, 1fr)` }}>
+                {comparedPrograms.map(program => (
+                  <div
+                    key={program.id}
+                    className="rounded-2xl p-6 space-y-4"
+                    style={{
+                      backgroundColor: colors.white,
+                      border: '2px solid rgba(46,64,87,0.1)',
+                    }}
+                  >
+                    <div>
+                      <h3 className="text-xl font-bold mb-2" style={{ color: colors.text }}>
+                        {program.name}
+                      </h3>
+                      <span
+                        className="inline-block text-xs font-bold px-3 py-1 rounded-full"
+                        style={{ backgroundColor: 'rgba(46,64,87,0.1)', color: colors.accent }}
+                      >
+                        {program.level}
+                      </span>
+                    </div>
+                    
+                    <div>
+                      <p className="text-3xl font-bold" style={{ color: colors.accent }}>
+                        {program.price}
+                      </p>
+                    </div>
+                    
+                    <div className="space-y-2 text-sm">
+                      <p><strong>Durasi:</strong> {program.duration}</p>
+                      <p><strong>Peserta:</strong> Max {program.participants}</p>
+                      <p><strong>Jadwal:</strong> {program.schedule}</p>
+                    </div>
+                    
+                    <div>
+                      <p className="font-bold mb-2">Modul:</p>
+                      <ul className="space-y-1 text-sm">
+                        {program.modules.slice(0, 3).map((mod, idx) => (
+                          <li key={idx} style={{ color: colors.textPrimary }}>• {mod}</li>
+                        ))}
+                        {program.modules.length > 3 && (
+                          <li style={{ color: colors.textLight }}>+{program.modules.length - 3} lainnya</li>
+                        )}
+                      </ul>
+                    </div>
+                    
+                    <button
+                      onClick={() => {
+                        setShowComparison(false)
+                        handleEnroll(program)
+                      }}
+                      className="w-full py-3 rounded-xl font-semibold transition-all"
+                      style={{
+                        backgroundColor: colors.accent,
+                        color: colors.white,
+                      }}
+                    >
+                      Pilih Program Ini
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Enrollment Modal */}
+      {selectedProgram && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}
+          onClick={() => setSelectedProgram(null)}
+        >
+          <div
+            className="max-w-2xl w-full max-h-[90vh] overflow-y-auto rounded-3xl"
+            style={{ backgroundColor: colors.base }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="sticky top-0 z-10 flex items-center justify-between p-6" style={{ backgroundColor: colors.base, borderBottom: '1px solid rgba(46,64,87,0.1)' }}>
+              <h2 className="text-2xl font-bold" style={{ color: colors.text }}>
+                Pendaftaran Program
+              </h2>
+              <button
+                onClick={() => setSelectedProgram(null)}
+                className="p-2 rounded-full hover:bg-gray-100 transition-colors"
+              >
+                <X size={24} style={{ color: colors.text }} />
+              </button>
+            </div>
+            
+            <div className="p-6 space-y-6">
+              {/* Program Summary */}
+              <div 
+                className="p-4 rounded-xl"
+                style={{ backgroundColor: 'rgba(46,64,87,0.05)' }}
+              >
+                <h3 className="font-bold mb-2" style={{ color: colors.text }}>
+                  {selectedProgram.name}
+                </h3>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm" style={{ color: colors.textLight }}>
+                    {selectedProgram.duration} • {selectedProgram.level}
+                  </span>
+                  <span className="text-2xl font-bold" style={{ color: colors.accent }}>
+                    {selectedProgram.price}
+                  </span>
+                </div>
+              </div>
+              
+              {/* Form */}
+              <form className="space-y-4">
+                <div>
+                  <label className="block text-sm font-semibold mb-2" style={{ color: colors.text }}>
+                    Nama Lengkap *
+                  </label>
+                  <input
+                    type="text"
+                    value={enrollmentForm.name}
+                    onChange={(e) => setEnrollmentForm({...enrollmentForm, name: e.target.value})}
+                    className="w-full px-4 py-3 rounded-xl transition-all focus:outline-none focus:ring-2"
+                    style={{
+                      backgroundColor: colors.white,
+                      border: '2px solid rgba(46,64,87,0.15)',
+                      color: colors.text,
+                    }}
+                    placeholder="John Doe"
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-semibold mb-2" style={{ color: colors.text }}>
+                    Email *
+                  </label>
+                  <input
+                    type="email"
+                    value={enrollmentForm.email}
+                    onChange={(e) => setEnrollmentForm({...enrollmentForm, email: e.target.value})}
+                    className="w-full px-4 py-3 rounded-xl transition-all focus:outline-none focus:ring-2"
+                    style={{
+                      backgroundColor: colors.white,
+                      border: '2px solid rgba(46,64,87,0.15)',
+                      color: colors.text,
+                    }}
+                    placeholder="john@example.com"
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-semibold mb-2" style={{ color: colors.text }}>
+                    No. Telepon *
+                  </label>
+                  <input
+                    type="tel"
+                    value={enrollmentForm.phone}
+                    onChange={(e) => setEnrollmentForm({...enrollmentForm, phone: e.target.value})}
+                    className="w-full px-4 py-3 rounded-xl transition-all focus:outline-none focus:ring-2"
+                    style={{
+                      backgroundColor: colors.white,
+                      border: '2px solid rgba(46,64,87,0.15)',
+                      color: colors.text,
+                    }}
+                    placeholder="08123456789"
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-semibold mb-2" style={{ color: colors.text }}>
+                    Pesan (Opsional)
+                  </label>
+                  <textarea
+                    value={enrollmentForm.message}
+                    onChange={(e) => setEnrollmentForm({...enrollmentForm, message: e.target.value})}
+                    className="w-full px-4 py-3 rounded-xl transition-all focus:outline-none focus:ring-2 resize-none"
+                    style={{
+                      backgroundColor: colors.white,
+                      border: '2px solid rgba(46,64,87,0.15)',
+                      color: colors.text,
+                    }}
+                    placeholder="Ada pertanyaan atau kebutuhan khusus?"
+                    rows={4}
+                  />
+                </div>
+                
+                {/* Info Notice */}
+                <div 
+                  className="p-4 rounded-xl flex gap-3"
+                  style={{ backgroundColor: '#FEF3C7' }}
+                >
+                  <AlertCircle size={20} style={{ color: '#F59E0B', flexShrink: 0 }} />
+                  <p className="text-sm" style={{ color: '#92400E' }}>
+                    Tim kami akan menghubungi Anda dalam 1x24 jam untuk konfirmasi pendaftaran dan pembayaran.
+                  </p>
+                </div>
+                
+                {/* Submit Button */}
+                <button
+                  type="submit"
+                  className="w-full py-4 rounded-xl font-bold text-lg transition-all hover:shadow-lg"
+                  style={{
+                    backgroundColor: colors.accent,
+                    color: colors.white,
+                  }}
+                >
+                  Kirim Pendaftaran
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Features Section */}
-      <section className="bg-white py-12">
-        <div className="max-w-6xl mx-auto px-4">
-          <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">Kenapa Memilih Training Kami?</h2>
+      <section className="py-16" style={{ backgroundColor: 'rgba(46,64,87,0.05)' }}>
+        <div className="max-w-6xl mx-auto px-6">
+          <h2 
+            className="text-3xl md:text-4xl font-bold mb-10 text-center"
+            style={{ color: colors.text }}
+          >
+            Kenapa Memilih Training Kami?
+          </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
               { icon: '🏅', title: 'Instruktur Expert', desc: 'Berpengalaman 10+ tahun di industri' },
@@ -325,10 +878,14 @@ const Training = () => {
               { icon: '💼', title: 'Job Placement', desc: 'Bantuan penempatan kerja & bisnis' },
               { icon: '🎓', title: 'Sertifikat', desc: 'Diakui industri dan internasional' },
             ].map((feature, idx) => (
-              <div key={idx} className="text-center p-6 bg-blue-50 rounded-lg">
-                <div className="text-4xl mb-3">{feature.icon}</div>
-                <h3 className="font-bold text-gray-900 mb-2">{feature.title}</h3>
-                <p className="text-sm text-gray-600">{feature.desc}</p>
+              <div 
+                key={idx} 
+                className="text-center p-6 rounded-2xl"
+                style={{ backgroundColor: colors.white }}
+              >
+                <div className="text-4xl mb-4">{feature.icon}</div>
+                <h3 className="font-bold mb-2" style={{ color: colors.text }}>{feature.title}</h3>
+                <p className="text-sm" style={{ color: colors.textPrimary }}>{feature.desc}</p>
               </div>
             ))}
           </div>
@@ -336,23 +893,39 @@ const Training = () => {
       </section>
 
       {/* Alumni Success */}
-      <section className="max-w-6xl mx-auto px-4 py-12">
-        <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">Kisah Sukses Alumni</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <section className="max-w-6xl mx-auto px-6 py-16">
+        <h2 
+          className="text-3xl md:text-4xl font-bold mb-10 text-center"
+          style={{ color: colors.text }}
+        >
+          Kisah Sukses Alumni
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {[
             { name: 'Budi Santoso', role: 'Franchise Owner', testimonial: 'Training memberikan saya fondasi bisnis yang kuat untuk mengembangkan franchise saya.' },
             { name: 'Siti Nurhaliza', role: 'Detailing Specialist', testimonial: 'Dari pemula hingga expert, training ini mengubah karir saya sepenuhnya.' },
             { name: 'Ahmad Ridho', role: 'Business Manager', testimonial: 'Program management training sangat practical dan langsung applicable di bisnis kami.' },
           ].map((alumni, idx) => (
-            <div key={idx} className="bg-white rounded-lg shadow-lg p-6">
+            <div 
+              key={idx} 
+              className="rounded-2xl p-6"
+              style={{ 
+                backgroundColor: colors.white,
+                border: '1px solid rgba(46,64,87,0.1)',
+                boxShadow: '0 4px 20px rgba(46,64,87,0.08)'
+              }}
+            >
               <div className="mb-4">
-                <div className="w-12 h-12 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold text-lg">
+                <div 
+                  className="w-14 h-14 rounded-full flex items-center justify-center font-bold text-xl"
+                  style={{ backgroundColor: colors.accent, color: colors.white }}
+                >
                   {alumni.name.charAt(0)}
                 </div>
               </div>
-              <h3 className="font-bold text-gray-900 mb-1">{alumni.name}</h3>
-              <p className="text-sm text-blue-600 font-semibold mb-3">{alumni.role}</p>
-              <p className="text-gray-600 text-sm italic">"{alumni.testimonial}"</p>
+              <h3 className="font-bold mb-1" style={{ color: colors.text }}>{alumni.name}</h3>
+              <p className="text-sm font-semibold mb-3" style={{ color: colors.accent }}>{alumni.role}</p>
+              <p className="text-sm italic" style={{ color: colors.textPrimary }}>"{alumni.testimonial}"</p>
               <div className="flex gap-1 mt-4 text-yellow-400">
                 {[...Array(5)].map((_, i) => (
                   <span key={i}>⭐</span>
@@ -364,17 +937,38 @@ const Training = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-12">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <h2 className="text-3xl font-bold mb-4">Siap Mengembangkan Karir Anda?</h2>
-          <p className="text-xl text-blue-100 mb-8">
+      <section className="py-16" style={{ backgroundColor: colors.accent }}>
+        <div className="max-w-4xl mx-auto px-6 text-center">
+          <h2 
+            className="text-3xl md:text-4xl font-bold mb-4"
+            style={{ color: colors.white }}
+          >
+            Siap Mengembangkan Karir Anda?
+          </h2>
+          <p 
+            className="text-lg mb-8"
+            style={{ color: 'rgba(255,251,219,0.85)' }}
+          >
             Daftar sekarang dan dapatkan early bird discount 20% untuk program pilihan Anda
           </p>
           <div className="flex flex-col md:flex-row gap-4 justify-center">
-            <button className="bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
+            <button 
+              className="px-8 py-3.5 rounded-xl font-semibold transition-all hover:shadow-lg"
+              style={{ 
+                backgroundColor: colors.base,
+                color: colors.accent
+              }}
+            >
               Lihat Jadwal Lengkap
             </button>
-            <button className="bg-blue-500 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-400 transition-colors">
+            <button 
+              className="px-8 py-3.5 rounded-xl font-semibold transition-all"
+              style={{ 
+                backgroundColor: colors.white,
+                color: colors.accent,
+                border: `2px solid ${colors.white}`
+              }}
+            >
               Hubungi Tim Training
             </button>
           </div>
