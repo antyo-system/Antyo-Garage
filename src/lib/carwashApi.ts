@@ -335,7 +335,11 @@ export async function getAvailableTimeSlots(bookingDate: string, serviceId?: str
       if (slotsError) throw slotsError
 
       let ensuredSlots = slots || []
-      if (ensuredSlots.length === 0) {
+      
+      // Allow temporary disabling auto-generation via env variable
+      const autoGenerateEnabled = import.meta.env.VITE_AUTO_GENERATE_SLOTS !== 'false'
+      
+      if (ensuredSlots.length === 0 && autoGenerateEnabled) {
         const generated = await generateTimeSlots(bookingDate, serviceId)
         ensuredSlots = generated || []
       }
@@ -411,7 +415,7 @@ export async function generateTimeSlots(bookingDate: string, serviceId: string) 
     const { data: opHours } = await supabase
       .from('operating_hours')
       .select('open_time, close_time')
-      .eq('day_of_week', null)
+      .filter('day_of_week', 'is', null)
       .single()
 
     // Get service duration
@@ -422,26 +426,26 @@ export async function generateTimeSlots(bookingDate: string, serviceId: string) 
     const closeTime = opHours?.close_time || '22:00'
     const duration = service.duration_minutes
 
+    // Helper to format time as HH:MM:SS
+    const formatTime = (date: Date): string => {
+      const hours = String(date.getHours()).padStart(2, '0')
+      const minutes = String(date.getMinutes()).padStart(2, '0')
+      const seconds = String(date.getSeconds()).padStart(2, '0')
+      return `${hours}:${minutes}:${seconds}`
+    }
+
     // Generate slots
     const slots = []
     let currentTime = new Date(`2024-01-01 ${openTime}`)
     const endTime = new Date(`2024-01-01 ${closeTime}`)
 
     while (currentTime < endTime) {
-      const slotStart = currentTime.toLocaleTimeString('id-ID', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false
-      })
+      const slotStart = formatTime(currentTime)
 
       currentTime.setMinutes(currentTime.getMinutes() + duration)
       if (currentTime > endTime) break
 
-      const slotEnd = currentTime.toLocaleTimeString('id-ID', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false
-      })
+      const slotEnd = formatTime(currentTime)
 
       slots.push({
         booking_date: bookingDate,
@@ -598,7 +602,7 @@ export async function getOperatingHours() {
     const { data, error } = await supabase
       .from('operating_hours')
       .select('*')
-      .eq('day_of_week', null)
+      .filter('day_of_week', 'is', null)
       .single()
 
     if (error) throw error
@@ -617,7 +621,7 @@ export async function updateOperatingHours(hours: {
     const { data, error } = await supabase
       .from('operating_hours')
       .update(hours)
-      .eq('day_of_week', null)
+      .filter('day_of_week', 'is', null)
       .select()
       .single()
 
@@ -891,7 +895,7 @@ export async function adminGenerateMonthTimeSlots() {
     const { data: opHours } = await supabase
       .from('operating_hours')
       .select('open_time, close_time')
-      .eq('day_of_week', null)
+      .filter('day_of_week', 'is', null)
       .single()
 
     const openTime = opHours?.open_time || '08:00'
@@ -923,21 +927,21 @@ export async function adminGenerateMonthTimeSlots() {
         let currentTime = new Date(`2024-01-01 ${openTime}`)
         const endTime = new Date(`2024-01-01 ${closeTime}`)
 
+        // Helper to format time as HH:MM:SS
+        const formatTime = (date: Date): string => {
+          const hours = String(date.getHours()).padStart(2, '0')
+          const minutes = String(date.getMinutes()).padStart(2, '0')
+          const seconds = String(date.getSeconds()).padStart(2, '0')
+          return `${hours}:${minutes}:${seconds}`
+        }
+
         while (currentTime < endTime) {
-          const slotStart = currentTime.toLocaleTimeString('id-ID', {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false
-          })
+          const slotStart = formatTime(currentTime)
 
           currentTime.setMinutes(currentTime.getMinutes() + service.duration_minutes)
           if (currentTime > endTime) break
 
-          const slotEnd = currentTime.toLocaleTimeString('id-ID', {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false
-          })
+          const slotEnd = formatTime(currentTime)
 
           slots.push({
             booking_date: dateStr,

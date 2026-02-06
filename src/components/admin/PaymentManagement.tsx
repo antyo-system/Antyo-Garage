@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { adminGetAllTransactions, adminUpdatePaymentStatus } from '../../lib/carwashApi'
+import { adminGetAllTransactions, adminUpdatePaymentStatus } from '../../lib/api'
 
 interface Transaction {
   id: string

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
-import { getPaymentStatus, getTransactionByOrderId, updatePaymentStatus } from '../lib/carwashApi'
+import { getPaymentStatus, getTransactionByOrderId, updatePaymentStatus } from '../lib/api'
 
 interface PaymentDetails {
   status: 'pending' | 'success' | 'failed'
