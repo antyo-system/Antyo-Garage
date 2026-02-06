@@ -37,13 +37,6 @@ export async function getAvailableTimeSlots(bookingDate: string, serviceId?: str
       if (slotsError) throw slotsError
 
       let ensuredSlots = slots || []
-      
-      // Allow temporary disabling auto-generation via env variable
-      const autoGenerateEnabled = import.meta.env.VITE_AUTO_GENERATE_SLOTS !== 'false'
-      
-      if (ensuredSlots.length === 0 && autoGenerateEnabled) {
-        ensuredSlots = (await generateTimeSlots(bookingDate, serviceId)) || []
-      }
 
       if (ensuredSlots.length === 0) return []
 
@@ -90,7 +83,11 @@ export async function getAvailableTimeSlots(bookingDate: string, serviceId?: str
   }
 }
 
-export async function generateTimeSlots(bookingDate: string, serviceId: string): Promise<TimeSlot[] | null> {
+/**
+ * @deprecated Use adminGenerateMonthTimeSlots() instead
+ * Admin-only: Generate time slots for a specific date and service
+ */
+export async function adminGenerateTimeSlots(bookingDate: string, serviceId: string): Promise<TimeSlot[] | null> {
   try {
     if (!isDateInCurrentMonth(bookingDate)) {
       throw new Error('Tanggal harus di bulan berjalan')
