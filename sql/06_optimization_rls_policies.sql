@@ -142,6 +142,7 @@ ALTER TABLE time_slots ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Public read time_slots" ON time_slots;
 DROP POLICY IF EXISTS "Public insert time_slots" ON time_slots;
+DROP POLICY IF EXISTS "Public update time_slots" ON time_slots;
 DROP POLICY IF EXISTS "Admin write time_slots" ON time_slots;
 
 -- Public can read available time slots
@@ -150,12 +151,24 @@ CREATE POLICY "Public read time_slots"
   FOR SELECT
   USING (true);
 
--- Admin can manage time slots (insert/update/delete)
-CREATE POLICY "Admin write time_slots"
+-- Public can insert time slots (system-generated)
+CREATE POLICY "Public insert time_slots"
   ON time_slots
-  FOR ALL
-  USING (public.is_admin())
-  WITH CHECK (public.is_admin());
+  FOR INSERT
+  WITH CHECK (true);
+
+-- Public can update time slots (e.g., availability changes)
+CREATE POLICY "Public update time_slots"
+  ON time_slots
+  FOR UPDATE
+  USING (true)
+  WITH CHECK (true);
+
+-- Admin can delete time slots
+CREATE POLICY "Admin delete time_slots"
+  ON time_slots
+  FOR DELETE
+  USING (public.is_admin());
 
 -- ============================================================================
 -- OPERATING_HOURS TABLE - RLS POLICIES

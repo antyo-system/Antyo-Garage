@@ -78,6 +78,7 @@ ALTER TABLE public.time_slots ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Public read time_slots" ON public.time_slots;
 DROP POLICY IF EXISTS "Public insert time_slots" ON public.time_slots;
+DROP POLICY IF EXISTS "Public update time_slots" ON public.time_slots;
 DROP POLICY IF EXISTS "Admin write time_slots" ON public.time_slots;
 
 CREATE POLICY "Public read time_slots"
@@ -85,11 +86,21 @@ CREATE POLICY "Public read time_slots"
   FOR SELECT
   USING (true);
 
-CREATE POLICY "Admin write time_slots"
+CREATE POLICY "Public insert time_slots"
   ON public.time_slots
-  FOR ALL
-  USING (public.is_admin())
-  WITH CHECK (public.is_admin());
+  FOR INSERT
+  WITH CHECK (true);
+
+CREATE POLICY "Public update time_slots"
+  ON public.time_slots
+  FOR UPDATE
+  USING (true)
+  WITH CHECK (true);
+
+CREATE POLICY "Admin delete time_slots"
+  ON public.time_slots
+  FOR DELETE
+  USING (public.is_admin());
 
 -- ============================================================================
 -- PROMOS TABLE
