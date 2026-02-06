@@ -118,21 +118,21 @@ export async function generateTimeSlots(bookingDate: string, serviceId: string):
     let currentTime = new Date(`2024-01-01 ${openTime}`)
     const endTime = new Date(`2024-01-01 ${closeTime}`)
 
+    // Helper to format time as HH:MM:SS
+    const formatTime = (date: Date): string => {
+      const hours = String(date.getHours()).padStart(2, '0')
+      const minutes = String(date.getMinutes()).padStart(2, '0')
+      const seconds = String(date.getSeconds()).padStart(2, '0')
+      return `${hours}:${minutes}:${seconds}`
+    }
+
     while (currentTime < endTime) {
-      const slotStart = currentTime.toLocaleTimeString('id-ID', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false
-      })
+      const slotStart = formatTime(currentTime)
 
       currentTime.setMinutes(currentTime.getMinutes() + duration)
       if (currentTime > endTime) break
 
-      const slotEnd = currentTime.toLocaleTimeString('id-ID', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false
-      })
+      const slotEnd = formatTime(currentTime)
 
       slots.push({
         booking_date: bookingDate,
@@ -241,6 +241,14 @@ export async function adminGenerateMonthTimeSlots() {
     const openTime = opHours?.open_time || '08:00'
     const closeTime = opHours?.close_time || '22:00'
 
+    // Helper to format time as HH:MM:SS
+    const formatTime = (date: Date): string => {
+      const hours = String(date.getHours()).padStart(2, '0')
+      const minutes = String(date.getMinutes()).padStart(2, '0')
+      const seconds = String(date.getSeconds()).padStart(2, '0')
+      return `${hours}:${minutes}:${seconds}`
+    }
+
     let totalGenerated = 0
     const results = []
 
@@ -262,20 +270,12 @@ export async function adminGenerateMonthTimeSlots() {
         const endTime = new Date(`2024-01-01 ${closeTime}`)
 
         while (currentTime < endTime) {
-          const slotStart = currentTime.toLocaleTimeString('id-ID', {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false
-          })
+          const slotStart = formatTime(currentTime)
 
           currentTime.setMinutes(currentTime.getMinutes() + service.duration_minutes)
           if (currentTime > endTime) break
 
-          const slotEnd = currentTime.toLocaleTimeString('id-ID', {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false
-          })
+          const slotEnd = formatTime(currentTime)
 
           slots.push({
             booking_date: dateStr,
