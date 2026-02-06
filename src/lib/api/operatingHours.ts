@@ -6,7 +6,7 @@ export async function getOperatingHours() {
     const { data, error } = await supabase
       .from('operating_hours')
       .select('open_time, close_time')
-      .is('day_of_week', null)
+      .filter('day_of_week', 'is', null)
       .single()
 
     if (error) throw error
@@ -23,7 +23,7 @@ export async function updateOperatingHours(openTime: string, closeTime: string) 
     const { data, error } = await supabase
       .from('operating_hours')
       .update({ open_time: openTime, close_time: closeTime })
-      .is('day_of_week', null)
+      .filter('day_of_week', 'is', null)
       .select()
       .single()
 

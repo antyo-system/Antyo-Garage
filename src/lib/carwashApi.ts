@@ -411,7 +411,7 @@ export async function generateTimeSlots(bookingDate: string, serviceId: string) 
     const { data: opHours } = await supabase
       .from('operating_hours')
       .select('open_time, close_time')
-      .is('day_of_week', null)
+      .filter('day_of_week', 'is', null)
       .single()
 
     // Get service duration
@@ -598,7 +598,7 @@ export async function getOperatingHours() {
     const { data, error } = await supabase
       .from('operating_hours')
       .select('*')
-      .is('day_of_week', null)
+      .filter('day_of_week', 'is', null)
       .single()
 
     if (error) throw error
@@ -617,7 +617,7 @@ export async function updateOperatingHours(hours: {
     const { data, error } = await supabase
       .from('operating_hours')
       .update(hours)
-      .is('day_of_week', null)
+      .filter('day_of_week', 'is', null)
       .select()
       .single()
 
@@ -891,7 +891,7 @@ export async function adminGenerateMonthTimeSlots() {
     const { data: opHours } = await supabase
       .from('operating_hours')
       .select('open_time, close_time')
-      .is('day_of_week', null)
+      .filter('day_of_week', 'is', null)
       .single()
 
     const openTime = opHours?.open_time || '08:00'
