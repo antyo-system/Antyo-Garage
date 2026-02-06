@@ -20,14 +20,15 @@ $$ LANGUAGE sql SECURITY DEFINER SET search_path = public;
 -- TRANSACTIONS TABLE - COMPREHENSIVE RLS POLICIES
 -- ============================================================================
 
--- Drop existing policies to avoid conflicts
+ALTER TABLE transactions ENABLE ROW LEVEL SECURITY;
+
+-- Drop ALL existing policies to avoid conflicts
 DROP POLICY IF EXISTS "Public read transactions" ON transactions;
 DROP POLICY IF EXISTS "Public create transactions" ON transactions;
 DROP POLICY IF EXISTS "Admin update transactions" ON transactions;
 DROP POLICY IF EXISTS "Admin delete transactions" ON transactions;
-
--- Enable RLS if not already enabled
-ALTER TABLE transactions ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Users read own transactions" ON transactions;
+DROP POLICY IF EXISTS "Users create transactions" ON transactions;
 
 -- Public can read their own transactions (via booking relationship)
 CREATE POLICY "Users read own transactions"
@@ -57,14 +58,13 @@ CREATE POLICY "Admin delete transactions"
 -- BOOKINGS TABLE - ENHANCED RLS POLICIES
 -- ============================================================================
 
--- Drop existing policies
+ALTER TABLE bookings ENABLE ROW LEVEL SECURITY;
+
+-- Drop ALL existing policies
 DROP POLICY IF EXISTS "Public read bookings" ON bookings;
 DROP POLICY IF EXISTS "Public create bookings" ON bookings;
 DROP POLICY IF EXISTS "Admin update bookings" ON bookings;
 DROP POLICY IF EXISTS "Admin delete bookings" ON bookings;
-
--- Enable RLS if not already enabled
-ALTER TABLE bookings ENABLE ROW LEVEL SECURITY;
 
 -- Public can read all bookings (for dashboard/history)
 CREATE POLICY "Public read bookings"
@@ -94,10 +94,10 @@ CREATE POLICY "Admin delete bookings"
 -- SERVICES TABLE - RLS POLICIES
 -- ============================================================================
 
+ALTER TABLE services ENABLE ROW LEVEL SECURITY;
+
 DROP POLICY IF EXISTS "Public read services" ON services;
 DROP POLICY IF EXISTS "Admin write services" ON services;
-
-ALTER TABLE services ENABLE ROW LEVEL SECURITY;
 
 -- Public can read services (for booking page)
 CREATE POLICY "Public read services"
@@ -116,10 +116,10 @@ CREATE POLICY "Admin write services"
 -- CATEGORIES TABLE - RLS POLICIES
 -- ============================================================================
 
+ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
+
 DROP POLICY IF EXISTS "Public read categories" ON categories;
 DROP POLICY IF EXISTS "Admin write categories" ON categories;
-
-ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
 
 -- Public can read categories
 CREATE POLICY "Public read categories"
@@ -138,11 +138,11 @@ CREATE POLICY "Admin write categories"
 -- TIME_SLOTS TABLE - RLS POLICIES
 -- ============================================================================
 
+ALTER TABLE time_slots ENABLE ROW LEVEL SECURITY;
+
 DROP POLICY IF EXISTS "Public read time_slots" ON time_slots;
 DROP POLICY IF EXISTS "Public insert time_slots" ON time_slots;
 DROP POLICY IF EXISTS "Admin write time_slots" ON time_slots;
-
-ALTER TABLE time_slots ENABLE ROW LEVEL SECURITY;
 
 -- Public can read available time slots
 CREATE POLICY "Public read time_slots"
@@ -161,10 +161,10 @@ CREATE POLICY "Admin write time_slots"
 -- OPERATING_HOURS TABLE - RLS POLICIES
 -- ============================================================================
 
+ALTER TABLE operating_hours ENABLE ROW LEVEL SECURITY;
+
 DROP POLICY IF EXISTS "Public read operating_hours" ON operating_hours;
 DROP POLICY IF EXISTS "Admin write operating_hours" ON operating_hours;
-
-ALTER TABLE operating_hours ENABLE ROW LEVEL SECURITY;
 
 -- Public can read operating hours
 CREATE POLICY "Public read operating_hours"
@@ -183,10 +183,10 @@ CREATE POLICY "Admin write operating_hours"
 -- PROMOS TABLE - RLS POLICIES
 -- ============================================================================
 
+ALTER TABLE promos ENABLE ROW LEVEL SECURITY;
+
 DROP POLICY IF EXISTS "Public read promos" ON promos;
 DROP POLICY IF EXISTS "Admin write promos" ON promos;
-
-ALTER TABLE promos ENABLE ROW LEVEL SECURITY;
 
 -- Public can read active promos
 CREATE POLICY "Public read promos"
@@ -205,11 +205,11 @@ CREATE POLICY "Admin write promos"
 -- LOYALTY_CARDS TABLE - RLS POLICIES
 -- ============================================================================
 
+ALTER TABLE loyalty_cards ENABLE ROW LEVEL SECURITY;
+
 DROP POLICY IF EXISTS "Public read loyalty_cards" ON loyalty_cards;
 DROP POLICY IF EXISTS "Public create loyalty_cards" ON loyalty_cards;
 DROP POLICY IF EXISTS "Public update loyalty_cards" ON loyalty_cards;
-
-ALTER TABLE loyalty_cards ENABLE ROW LEVEL SECURITY;
 
 -- Public can read loyalty cards
 CREATE POLICY "Public read loyalty_cards"
@@ -238,3 +238,4 @@ CREATE POLICY "Public update loyalty_cards"
 -- ✅ Admin-only write access for management
 -- ✅ is_admin() helper function for role checking
 -- ✅ Security policies cleaned up and consolidated
+-- ✅ Idempotent - safe to run multiple times (all DROP IF EXISTS)
