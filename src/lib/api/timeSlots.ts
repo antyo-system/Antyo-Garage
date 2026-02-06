@@ -1,0 +1,306 @@
+import { supabase } from '../supabase'
+import { getOperatingHours } from './operatingHours'
+
+interface TimeSlot {
+  id: string
+  booking_date: string
+  time_start: string
+  time_end: string
+  service_id: string
+  is_available: boolean
+  max_concurrent_bookings: number
+  current_bookings: number
+  booked_count?: number
+}
+
+function isDateInCurrentMonth(dateString: string): boolean {
+  const date = new Date(`${dateString}T00:00:00`)
+  if (Number.isNaN(date.getTime())) return false
+
+  const now = new Date()
+  return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth()
+}
+
+export async function getAvailableTimeSlots(bookingDate: string, serviceId?: string): Promise<TimeSlot[]> {
+  try {
+    if (!isDateInCurrentMonth(bookingDate)) return []
+
+    if (serviceId) {
+      const { data: slots, error: slotsError } = await supabase
+        .from('time_slots')
+        .select('*')
+        .eq('service_id', serviceId)
+        .eq('booking_date', bookingDate)
+        .order('time_start', { ascending: true })
+
+      if (slotsError) throw slotsError
+
+      let ensuredSlots = slots || []
+      if (ensuredSlots.length === 0) {
+        ensuredSlots = (await generateTimeSlots(bookingDate, serviceId)) || []
+      }
+
+      if (ensuredSlots.length === 0) return []
+
+      const slotIds = ensuredSlots.map(slot => slot.id)
+
+      const { data: bookings, error: bookingsError } = await supabase
+        .from('bookings')
+        .select('time_slot_id')
+        .in('time_slot_id', slotIds)
+        .neq('booking_status', 'cancelled')
+
+      if (bookingsError) throw bookingsError
+
+      const bookingCounts = new Map<string, number>()
+      bookings?.forEach(booking => {
+        bookingCounts.set(
+          booking.time_slot_id,
+          (bookingCounts.get(booking.time_slot_id) || 0) + 1
+        )
+      })
+
+      return ensuredSlots.map(slot => {
+        const bookedCount = bookingCounts.get(slot.id) || 0
+        const maxBookings = slot.max_concurrent_bookings || 1
+        return {
+          ...slot,
+          is_available: slot.is_available && bookedCount < maxBookings
+        }
+      })
+    }
+
+    const { data } = await supabase
+      .from('time_slots')
+      .select('*')
+      .eq('booking_date', bookingDate)
+      .order('time_start', { ascending: true })
+
+    return data || []
+  } catch (error) {
+    console.error('Error fetching time slots:', error)
+    return []
+  }
+}
+
+export async function generateTimeSlots(bookingDate: string, serviceId: string): Promise<TimeSlot[] | null> {
+  try {
+    if (!isDateInCurrentMonth(bookingDate)) {
+      throw new Error('Tanggal harus di bulan berjalan')
+    }
+
+    const { data: existingSlots } = await supabase
+      .from('time_slots')
+      .select('*')
+      .eq('booking_date', bookingDate)
+      .eq('service_id', serviceId)
+      .order('time_start', { ascending: true })
+
+    if (existingSlots && existingSlots.length > 0) return existingSlots
+
+    // Get operating hours
+    const opHours = await getOperatingHours()
+    const openTime = opHours?.open_time || '08:00'
+    const closeTime = opHours?.close_time || '22:00'
+
+    // Get service duration - hardcoded for now (should fetch from services)
+    const durations: Record<string, number> = {
+      'default': 30
+    }
+    const duration = 30 // Default
+
+    // Generate slots
+    const slots: Partial<TimeSlot>[] = []
+    let currentTime = new Date(`2024-01-01 ${openTime}`)
+    const endTime = new Date(`2024-01-01 ${closeTime}`)
+
+    while (currentTime < endTime) {
+      const slotStart = currentTime.toLocaleTimeString('id-ID', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      })
+
+      currentTime.setMinutes(currentTime.getMinutes() + duration)
+      if (currentTime > endTime) break
+
+      const slotEnd = currentTime.toLocaleTimeString('id-ID', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      })
+
+      slots.push({
+        booking_date: bookingDate,
+        time_start: slotStart,
+        time_end: slotEnd,
+        service_id: serviceId,
+        is_available: true,
+        max_concurrent_bookings: 1,
+        current_bookings: 0
+      })
+
+      currentTime.setMinutes(currentTime.getMinutes() + 5)
+    }
+
+    if (slots.length === 0) return null
+
+    const { data, error } = await supabase
+      .from('time_slots')
+      .insert(slots)
+      .select()
+
+    if (error) throw error
+    return data
+  } catch (error) {
+    console.error('Error generating time slots:', error)
+    return null
+  }
+}
+
+export async function adminGetTimeSlots(bookingDate: string, serviceId: string): Promise<TimeSlot[]> {
+  try {
+    const { data: slots, error: slotsError } = await supabase
+      .from('time_slots')
+      .select('*')
+      .eq('booking_date', bookingDate)
+      .eq('service_id', serviceId)
+      .order('time_start', { ascending: true })
+
+    if (slotsError) throw slotsError
+
+    if (!slots || slots.length === 0) return []
+
+    const slotIds = slots.map(slot => slot.id)
+    const { data: bookings, error: bookingsError } = await supabase
+      .from('bookings')
+      .select('time_slot_id')
+      .in('time_slot_id', slotIds)
+      .neq('booking_status', 'cancelled')
+
+    if (bookingsError) throw bookingsError
+
+    const bookingCounts = new Map<string, number>()
+    bookings?.forEach(booking => {
+      bookingCounts.set(
+        booking.time_slot_id,
+        (bookingCounts.get(booking.time_slot_id) || 0) + 1
+      )
+    })
+
+    return slots.map(slot => ({
+      ...slot,
+      booked_count: bookingCounts.get(slot.id) || 0
+    }))
+  } catch (error) {
+    console.error('Error fetching time slots:', error)
+    return []
+  }
+}
+
+export async function adminUpdateTimeSlot(timeSlotId: string, updates: Partial<TimeSlot>) {
+  try {
+    const { data, error } = await supabase
+      .from('time_slots')
+      .update(updates)
+      .eq('id', timeSlotId)
+      .select()
+      .single()
+
+    if (error) throw error
+    return data
+  } catch (error) {
+    console.error('Error updating time slot:', error)
+    return null
+  }
+}
+
+export async function adminGenerateMonthTimeSlots() {
+  try {
+    const now = new Date()
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1)
+    const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0)
+
+    const { data: services } = await supabase
+      .from('services')
+      .select('id, name, duration_minutes')
+
+    if (!services || services.length === 0) {
+      throw new Error('Tidak ada layanan yang ditemukan')
+    }
+
+    const opHours = await getOperatingHours()
+    const openTime = opHours?.open_time || '08:00'
+    const closeTime = opHours?.close_time || '22:00'
+
+    let totalGenerated = 0
+    const results = []
+
+    for (let d = new Date(monthStart); d <= monthEnd; d.setDate(d.getDate() + 1)) {
+      const dateStr = d.toISOString().split('T')[0]
+
+      for (const service of services) {
+        const { data: existing } = await supabase
+          .from('time_slots')
+          .select('id')
+          .eq('booking_date', dateStr)
+          .eq('service_id', service.id)
+          .limit(1)
+
+        if (existing && existing.length > 0) continue
+
+        const slots = []
+        let currentTime = new Date(`2024-01-01 ${openTime}`)
+        const endTime = new Date(`2024-01-01 ${closeTime}`)
+
+        while (currentTime < endTime) {
+          const slotStart = currentTime.toLocaleTimeString('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+          })
+
+          currentTime.setMinutes(currentTime.getMinutes() + service.duration_minutes)
+          if (currentTime > endTime) break
+
+          const slotEnd = currentTime.toLocaleTimeString('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+          })
+
+          slots.push({
+            booking_date: dateStr,
+            time_start: slotStart,
+            time_end: slotEnd,
+            service_id: service.id,
+            is_available: true,
+            max_concurrent_bookings: 1,
+            current_bookings: 0
+          })
+
+          currentTime.setMinutes(currentTime.getMinutes() + 5)
+        }
+
+        if (slots.length > 0) {
+          const { data, error } = await supabase
+            .from('time_slots')
+            .insert(slots)
+            .select()
+
+          if (error) {
+            results.push({ date: dateStr, service: service.name, status: 'error', message: error.message })
+          } else {
+            totalGenerated += slots.length
+            results.push({ date: dateStr, service: service.name, status: 'success', slotsCreated: slots.length })
+          }
+        }
+      }
+    }
+
+    return { success: true, totalGenerated, results }
+  } catch (error) {
+    console.error('Error generating month time slots:', error)
+    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+  }
+}
