@@ -14,6 +14,8 @@ const mieayamImg = new URL('../assets/mieayam.png', import.meta.url).href
 const kopsuarenImg = new URL('../assets/kopsuaren.png', import.meta.url).href
 const productVideo = new URL('../assets/product.mp4', import.meta.url).href
 
+import CafeCarousel from '../components/CafeCarousel';
+import cafeBg from '../assets/backgrounds/cafe-bg.png';
 // 🎨 Color Palette
 const colors = {
   base: '#FFFBDB',      // Off-white hangat - 60-70%
@@ -460,59 +462,29 @@ const Home = () => {
         </div>
       </section>
 
+
       {/* CAFE MENU */}
-      <section className="py-16 gsap-section" style={{ backgroundColor: colors.base }}>
+      <section
+        className="gsap-section"
+        style={{
+          backgroundImage: `url(${cafeBg})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+          paddingTop: 80,
+          paddingBottom: 80,
+        }}
+      >
         <div className="max-w-6xl mx-auto px-6">
-          <div className="text-center mb-10">
+          <div className="text-center mb-8">
             <span className="inline-block px-3 py-1 rounded-full mb-4 text-xs font-semibold tracking-wide" style={{ backgroundColor: colors.accentLight, color: colors.accent }}>CAFE MENU</span>
-            <h2 className="text-3xl md:text-4xl font-bold" style={{ color: colors.text }}>Teman Terbaik Saat Menunggu</h2>
+            <h2 className="text-3xl md:text-4xl font-bold mb-3" style={{ color: colors.text }}>Teman Terbaik Saat Menunggu</h2>
             <p className="mt-3 text-base max-w-xl mx-auto" style={{ color: colors.textMuted }}>Kopi hangat, minuman segar, & makanan yang bikin waktu terasa lebih cepat.</p>
           </div>
-
-          {/* 3-card layout */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-            {/* Matcha */}
-            <div className="group bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300">
-              <div className="relative overflow-hidden aspect-square">
-                <img src={matchaImg} alt="Matcha Latte" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-xs px-2 py-1 rounded-full font-medium" style={{ color: colors.accent }}>Recommended</div>
-              </div>
-              <div className="p-4">
-                <h4 className="font-bold text-base" style={{ color: colors.text }}>Matcha Latte</h4>
-                <p className="text-sm mt-1" style={{ color: colors.textLight }}>Lembut, creamy, menenangkan</p>
-                <div className="mt-3 font-semibold text-sm" style={{ color: colors.accent }}>Rp 18.000</div>
-              </div>
-            </div>
-
-            {/* Mie Ayam - Featured */}
-            <div className="group bg-white rounded-2xl overflow-hidden shadow-lg md:scale-105 z-10 hover:shadow-2xl transition-shadow duration-300">
-              <div className="relative overflow-hidden aspect-square">
-                <img src={mieayamImg} alt="Mie Ayam" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-xs px-2 py-1 rounded-full font-medium" style={{ color: colors.accent }}>Best Seller 🔥</div>
-              </div>
-              <div className="p-4">
-                <h4 className="font-bold text-base" style={{ color: colors.text }}>Mie Ayam</h4>
-                <p className="text-sm mt-1" style={{ color: colors.textLight }}>Gurih manis, hangat</p>
-                <div className="mt-3 font-semibold text-sm" style={{ color: colors.accent }}>Rp 25.000</div>
-              </div>
-            </div>
-
-            {/* Kopi Gula Aren */}
-            <div className="group bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300">
-              <div className="relative overflow-hidden aspect-square">
-                <img src={kopsuarenImg} alt="Kopi Gula Aren" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-xs px-2 py-1 rounded-full font-medium" style={{ color: colors.accent }}>Favorit</div>
-              </div>
-              <div className="p-4">
-                <h4 className="font-bold text-base" style={{ color: colors.text }}>Kopi Gula Aren</h4>
-                <p className="text-sm mt-1" style={{ color: colors.textLight }}>Manis & pahit seimbang</p>
-                <div className="mt-3 font-semibold text-sm" style={{ color: colors.accent }}>Rp 15.000</div>
-              </div>
-            </div>
+          <div className="mb-12 flex justify-center">
+            <CafeCarousel />
           </div>
-
-          {/* CTA */}
-          <div className="text-center mt-10">
+          <div className="text-center">
             <a href="/booking" className="inline-block text-white px-6 py-2.5 rounded-full font-medium transition-all duration-300 hover:opacity-90" style={{ backgroundColor: colors.accent }}>Lihat Menu Lengkap</a>
           </div>
         </div>
