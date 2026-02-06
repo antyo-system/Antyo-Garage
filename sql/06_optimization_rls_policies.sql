@@ -144,6 +144,7 @@ DROP POLICY IF EXISTS "Public read time_slots" ON time_slots;
 DROP POLICY IF EXISTS "Public insert time_slots" ON time_slots;
 DROP POLICY IF EXISTS "Public update time_slots" ON time_slots;
 DROP POLICY IF EXISTS "Admin write time_slots" ON time_slots;
+DROP POLICY IF EXISTS "Admin delete time_slots" ON time_slots;
 
 -- Public can read available time slots
 CREATE POLICY "Public read time_slots"
