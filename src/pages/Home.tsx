@@ -463,68 +463,105 @@ const Home = () => {
       </section>
 
 
-      {/* CAFE MENU */}
-      <section
-  className="gsap-section"
+{/* CAFE MENU */}
+<section
+  className="gsap-section relative w-full py-16 md:py-24"
   style={{
-    backgroundImage: `url(${cafeBg})`,
-    backgroundSize: 'cover',
-    backgroundPosition: 'center',
-    backgroundRepeat: 'no-repeat',
-    paddingTop: 80,
-    paddingBottom: 80,
+    backgroundColor: colors.base, // fallback mobile base color
   }}
 >
 
-  {/* TEXT CONTAINER (boleh max width) */}
-  <div className="max-w-6xl mx-auto px-6 text-center">
+  {/* DESKTOP BACKGROUND (FULL SECTION) */}
+  <div
+    className="hidden md:block absolute inset-0 w-full h-full"
+    style={{
+      backgroundImage: `url(${cafeBg})`,
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+      zIndex: 0,
+    }}
+  />
 
-    <span
-      className="inline-block px-3 py-1 rounded-full mb-4 text-xs font-semibold tracking-wide"
-      style={{ backgroundColor: colors.accentLight, color: colors.accent }}
-    >
-      CAFE MENU
-    </span>
+  {/* CONTENT WRAPPER */}
+  <div className="relative z-10">
 
-    <h2
-      className="text-3xl md:text-4xl font-bold mb-3"
-      style={{ color: colors.text }}
-    >
-      Teman Terbaik Saat Menunggu
-    </h2>
+    {/* TEXT */}
+    <div className="max-w-6xl mx-auto px-6 text-center">
 
-    <p
-      className="mt-3 text-base max-w-xl mx-auto"
-      style={{ color: colors.textMuted }}
-    >
-      Kopi hangat, minuman segar, & makanan yang bikin waktu terasa lebih cepat.
-    </p>
+      <span
+        className="inline-block px-3 py-1 rounded-full mb-4 text-xs font-semibold tracking-wide"
+        style={{
+          backgroundColor: colors.accentLight,
+          color: colors.accent,
+        }}
+      >
+        CAFE MENU
+      </span>
 
-  </div>
+      <h2
+        className="text-3xl md:text-4xl font-bold mb-3"
+        style={{ color: colors.text }}
+      >
+        Teman Terbaik Saat Menunggu
+      </h2>
+
+      <p
+        className="mt-3 text-base max-w-xl mx-auto"
+        style={{ color: colors.textMuted }}
+      >
+        Kopi hangat, minuman segar, & makanan yang bikin waktu terasa lebih cepat.
+      </p>
+
+    </div>
 
 
-  {/* CAROUSEL CONTAINER — FULL WIDTH (INI KUNCI FIX) */}
-  <div className="relative w-full mt-12 mb-12 overflow-visible">
+    {/* MOBILE BACKGROUND BOX */}
+    <div className="mt-12 mb-12 md:hidden">
 
-    <CafeCarousel />
+      <div className="mx-auto overflow-hidden rounded-2xl max-w-[360px] sm:max-w-[420px]">
 
-  </div>
+        <div
+          className="relative w-full py-10"
+          style={{
+            backgroundImage: `url(${cafeBg})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat',
+          }}
+        >
+          <CafeCarousel />
+        </div>
+
+      </div>
+
+    </div>
 
 
-  {/* BUTTON CONTAINER */}
-  <div className="text-center">
+    {/* DESKTOP CAROUSEL */}
+    <div className="hidden md:block mt-16 mb-16">
+      <CafeCarousel />
+    </div>
 
-    <a
-      href="/booking"
-      className="inline-block text-white px-6 py-2.5 rounded-full font-medium transition-all duration-300 hover:opacity-90"
-      style={{ backgroundColor: colors.accent }}
-    >
-      Lihat Menu Lengkap
-    </a>
+
+    {/* BUTTON */}
+    <div className="text-center">
+
+      <a
+        href="/booking"
+        className="inline-block text-white px-6 py-2.5 rounded-full font-medium transition-all duration-300 hover:opacity-90"
+        style={{ backgroundColor: colors.accent }}
+      >
+        Lihat Menu Lengkap
+      </a>
+
+    </div>
 
   </div>
 
 </section>
+
+
 
 
       {/* VIDEO PRODUCT CARD - SHAMPOO TOUCHLESS */}

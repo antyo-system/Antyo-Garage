@@ -48,7 +48,7 @@ const cafeCards = [
   },
 ]
 
-// wrap index
+// wrap index infinite loop
 function wrap(index: number, total: number) {
   return ((index % total) + total) % total
 }
@@ -68,7 +68,7 @@ const CafeCarousel: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0)
 
   const [cardWidth, setCardWidth] = useState(260)
-  const [spacing, setSpacing] = useState(300)
+  const [spacing, setSpacing] = useState(280)
 
   const containerRef = useRef<HTMLDivElement | null>(null)
   const cardRefs = useRef<(HTMLDivElement | null)[]>([])
@@ -77,7 +77,7 @@ const CafeCarousel: React.FC = () => {
 
   const total = cafeCards.length
 
-  // RESPONSIVE SIZE ENGINE
+  // RESPONSIVE ENGINE (viewport based)
   useEffect(() => {
 
     const updateSizes = () => {
@@ -86,27 +86,27 @@ const CafeCarousel: React.FC = () => {
 
       if (vw < 480) {
         setCardWidth(170)
-        setSpacing(190)
+        setSpacing(vw * 0.42)
       }
       else if (vw < 640) {
         setCardWidth(190)
-        setSpacing(210)
+        setSpacing(vw * 0.45)
       }
       else if (vw < 768) {
         setCardWidth(210)
-        setSpacing(240)
+        setSpacing(vw * 0.48)
       }
       else if (vw < 1024) {
         setCardWidth(240)
-        setSpacing(280)
+        setSpacing(vw * 0.32)
       }
       else if (vw < 1440) {
         setCardWidth(260)
-        setSpacing(320)
+        setSpacing(vw * 0.28)
       }
       else {
         setCardWidth(280)
-        setSpacing(360)
+        setSpacing(vw * 0.24)
       }
 
     }
@@ -115,9 +115,7 @@ const CafeCarousel: React.FC = () => {
 
     window.addEventListener('resize', updateSizes)
 
-    return () => {
-      window.removeEventListener('resize', updateSizes)
-    }
+    return () => window.removeEventListener('resize', updateSizes)
 
   }, [])
 
@@ -167,7 +165,7 @@ const CafeCarousel: React.FC = () => {
       scale: 0.85,
       rotate: offset < 0 ? -10 : 10,
       zIndex: 1,
-      opacity: 0.5,
+      opacity: 0.4,
       shadow: 'none',
       isCenter: false,
     }
@@ -177,7 +175,6 @@ const CafeCarousel: React.FC = () => {
   // ANIMATION ENGINE
   useEffect(() => {
 
-    // kill previous floating safely
     if (floatingTween.current) {
       floatingTween.current.kill()
       floatingTween.current = null
@@ -212,7 +209,6 @@ const CafeCarousel: React.FC = () => {
       })
 
       if (t.isCenter) {
-
         floatingTween.current = gsap.to(card, {
           y: -8,
           duration: 3,
@@ -220,18 +216,15 @@ const CafeCarousel: React.FC = () => {
           repeat: -1,
           yoyo: true,
         })
-
       }
 
     })
 
     return () => {
-
       if (floatingTween.current) {
         floatingTween.current.kill()
         floatingTween.current = null
       }
-
     }
 
   }, [activeIndex, spacing])
@@ -285,21 +278,18 @@ const CafeCarousel: React.FC = () => {
     dragInstance.current = instance
 
     return () => {
-
       if (dragInstance.current) {
         dragInstance.current.kill()
         dragInstance.current = null
       }
-
     }
 
   }, [spacing, total])
 
   // RENDER
-return (
+  return (
 
-  <div className="relative w-full h-[360px] sm:h-[420px] md:h-[480px] lg:h-[540px] overflow-visible">
-
+   <div className="relative w-full h-[360px] sm:h-[420px] md:h-[480px] lg:h-[540px] mt-10 overflow-visible">
 
       <div
         ref={containerRef}
