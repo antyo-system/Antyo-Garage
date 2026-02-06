@@ -39,6 +39,7 @@ export async function createPaymentLink(
 
     const data = await response.json()
 
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { error: dbError } = await supabase
       .from('transactions')
       .insert({
@@ -67,6 +68,7 @@ export async function createPaymentLink(
 
 export async function getPaymentStatus(transactionId: string) {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error } = await supabase
       .from('transactions')
       .select('*')
@@ -97,6 +99,7 @@ export async function getPaymentStatus(transactionId: string) {
 
 export async function updatePaymentStatus(transactionId: string, status: string, paymentMethod?: string) {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const updateData: any = { status, updated_at: new Date().toISOString() }
     if (paymentMethod) updateData.payment_method = paymentMethod
 
@@ -117,6 +120,7 @@ export async function updatePaymentStatus(transactionId: string, status: string,
 
 export async function getTransactionByOrderId(orderId: string) {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error } = await supabase
       .from('transactions')
       .select('*')
@@ -133,6 +137,7 @@ export async function getTransactionByOrderId(orderId: string) {
 
 export async function adminGetAllTransactions(limit = 50, offset = 0) {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error, count } = await supabase
       .from('transactions')
       .select('*, bookings(*)', { count: 'exact' })
@@ -153,6 +158,7 @@ export async function adminUpdatePaymentStatus(
   paymentMethod?: string
 ) {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const updateData: any = { status, updated_at: new Date().toISOString() }
     if (paymentMethod) updateData.payment_method = paymentMethod
 

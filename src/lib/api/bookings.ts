@@ -16,6 +16,7 @@ export interface BookingData {
 
 export async function createBooking(booking: BookingData) {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const bookingCode = `BK${Date.now().toString().slice(-8)}`
 
     const { data, error } = await supabase
@@ -39,6 +40,7 @@ export async function createBooking(booking: BookingData) {
 
 export async function getBookingByCode(bookingCode: string) {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error } = await supabase
       .from('bookings')
       .select('*')
@@ -55,6 +57,7 @@ export async function getBookingByCode(bookingCode: string) {
 
 export async function getBookingsByPhone(phoneNumber: string) {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error } = await supabase
       .from('bookings')
       .select('*')
@@ -71,6 +74,7 @@ export async function getBookingsByPhone(phoneNumber: string) {
 
 export async function updateBooking(bookingId: string, updates: Record<string, any>) {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error } = await supabase
       .from('bookings')
       .update(updates)
@@ -97,6 +101,7 @@ export async function cancelBooking(bookingId: string) {
 
 export async function adminGetAllBookings(limit = 50, offset = 0) {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error, count } = await supabase
       .from('bookings')
       .select('*, time_slots(booking_date, time_start, time_end)', { count: 'exact' })
@@ -116,6 +121,7 @@ export async function adminUpdateBookingStatus(
   status: 'pending' | 'confirmed' | 'completed' | 'cancelled'
 ) {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error } = await supabase
       .from('bookings')
       .update({ booking_status: status, updated_at: new Date().toISOString() })
@@ -139,6 +145,7 @@ export async function adminCreateWalkInBooking(
   }
 ) {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const bookingCode = `BK${Date.now().toString().slice(-8)}`
     const payload = {
       ...booking,

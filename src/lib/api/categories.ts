@@ -2,6 +2,7 @@ import { supabase } from '../supabase'
 
 export async function getCategories() {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error } = await supabase
       .from('categories')
       .select('*')
@@ -17,6 +18,7 @@ export async function getCategories() {
 
 export async function adminGetAllCategories() {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error } = await supabase
       .from('categories')
       .select('*')
@@ -32,6 +34,7 @@ export async function adminGetAllCategories() {
 
 export async function adminCreateCategory(name: string, description: string = '', displayOrder: number = 0) {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error } = await supabase
       .from('categories')
       .insert({ name, description, display_order: displayOrder })
@@ -48,6 +51,7 @@ export async function adminCreateCategory(name: string, description: string = ''
 
 export async function adminUpdateCategory(categoryId: string, updates: Record<string, any>) {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error } = await supabase
       .from('categories')
       .update(updates)
@@ -65,6 +69,7 @@ export async function adminUpdateCategory(categoryId: string, updates: Record<st
 
 export async function adminDeleteCategory(categoryId: string) {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { error } = await supabase
       .from('categories')
       .delete()

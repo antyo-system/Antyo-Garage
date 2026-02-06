@@ -2,6 +2,7 @@ import { supabase } from '../supabase'
 
 export async function getOperatingHours() {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error } = await supabase
       .from('operating_hours')
       .select('open_time, close_time')
@@ -18,6 +19,7 @@ export async function getOperatingHours() {
 
 export async function updateOperatingHours(openTime: string, closeTime: string) {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error } = await supabase
       .from('operating_hours')
       .update({ open_time: openTime, close_time: closeTime })

@@ -5,8 +5,8 @@ interface MonthGenerationResult {
   totalGenerated?: number
   results?: Array<{
     date: string
-    service: string
-    status: 'success' | 'error'
+    service: any
+    status: string
     slotsCreated?: number
     message?: string
   }>

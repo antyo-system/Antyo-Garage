@@ -2,6 +2,7 @@ import { supabase } from '../supabase'
 
 export async function getServices() {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error } = await supabase
       .from('services')
       .select('*')
@@ -18,6 +19,7 @@ export async function getServices() {
 
 export async function getServiceById(serviceId: string) {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error } = await supabase
       .from('services')
       .select('*')
@@ -34,6 +36,7 @@ export async function getServiceById(serviceId: string) {
 
 export async function getServicesByCategory(categoryId: string) {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error } = await supabase
       .from('services')
       .select('*')
@@ -50,6 +53,7 @@ export async function getServicesByCategory(categoryId: string) {
 
 export async function getServicesByVehicleType(vehicleType: 'mobil' | 'motor') {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error } = await supabase
       .from('services')
       .select('*')
@@ -66,6 +70,7 @@ export async function getServicesByVehicleType(vehicleType: 'mobil' | 'motor') {
 
 export async function updateService(serviceId: string, updates: Record<string, any>) {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error } = await supabase
       .from('services')
       .update(updates)
@@ -83,6 +88,7 @@ export async function updateService(serviceId: string, updates: Record<string, a
 
 export async function adminGetAllServices() {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error } = await supabase
       .from('services')
       .select('*, categories(*)')
@@ -98,6 +104,7 @@ export async function adminGetAllServices() {
 
 export async function adminCreateService(serviceData: Record<string, any>) {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error } = await supabase
       .from('services')
       .insert(serviceData)
@@ -114,6 +121,7 @@ export async function adminCreateService(serviceData: Record<string, any>) {
 
 export async function adminUpdateService(serviceId: string, updates: Partial<any>) {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error } = await supabase
       .from('services')
       .update(updates)
@@ -131,6 +139,7 @@ export async function adminUpdateService(serviceId: string, updates: Partial<any
 
 export async function adminDeleteService(serviceId: string) {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { error } = await supabase
       .from('services')
       .delete()

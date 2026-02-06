@@ -24,6 +24,7 @@ function isDateInCurrentMonth(dateString: string): boolean {
 export async function getAvailableTimeSlots(bookingDate: string, serviceId?: string): Promise<TimeSlot[]> {
   try {
     if (!isDateInCurrentMonth(bookingDate)) return []
+    if (!supabase) throw new Error('Supabase client not initialized')
 
     if (serviceId) {
       const { data: slots, error: slotsError } = await supabase
@@ -42,6 +43,7 @@ export async function getAvailableTimeSlots(bookingDate: string, serviceId?: str
 
       if (ensuredSlots.length === 0) return []
 
+      if (!supabase) throw new Error('Supabase client not initialized')
       const slotIds = ensuredSlots.map(slot => slot.id)
 
       const { data: bookings, error: bookingsError } = await supabase
@@ -70,6 +72,7 @@ export async function getAvailableTimeSlots(bookingDate: string, serviceId?: str
       })
     }
 
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data } = await supabase
       .from('time_slots')
       .select('*')
@@ -88,6 +91,7 @@ export async function generateTimeSlots(bookingDate: string, serviceId: string):
     if (!isDateInCurrentMonth(bookingDate)) {
       throw new Error('Tanggal harus di bulan berjalan')
     }
+    if (!supabase) throw new Error('Supabase client not initialized')
 
     const { data: existingSlots } = await supabase
       .from('time_slots')
@@ -145,6 +149,7 @@ export async function generateTimeSlots(bookingDate: string, serviceId: string):
 
     if (slots.length === 0) return null
 
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error } = await supabase
       .from('time_slots')
       .insert(slots)
@@ -160,6 +165,7 @@ export async function generateTimeSlots(bookingDate: string, serviceId: string):
 
 export async function adminGetTimeSlots(bookingDate: string, serviceId: string): Promise<TimeSlot[]> {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data: slots, error: slotsError } = await supabase
       .from('time_slots')
       .select('*')
@@ -200,6 +206,7 @@ export async function adminGetTimeSlots(bookingDate: string, serviceId: string):
 
 export async function adminUpdateTimeSlot(timeSlotId: string, updates: Partial<TimeSlot>) {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const { data, error } = await supabase
       .from('time_slots')
       .update(updates)
@@ -217,6 +224,7 @@ export async function adminUpdateTimeSlot(timeSlotId: string, updates: Partial<T
 
 export async function adminGenerateMonthTimeSlots() {
   try {
+    if (!supabase) throw new Error('Supabase client not initialized')
     const now = new Date()
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1)
     const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0)
