@@ -296,9 +296,10 @@ const CafeCarousel: React.FC = () => {
   }, [spacing, total])
 
   // RENDER
-  return (
+return (
 
-    <div className="relative w-full h-[360px] sm:h-[420px] md:h-[480px] lg:h-[540px] max-w-7xl mx-auto mt-10 overflow-visible">
+  <div className="relative w-full h-[360px] sm:h-[420px] md:h-[480px] lg:h-[540px] overflow-visible">
+
 
       <div
         ref={containerRef}
