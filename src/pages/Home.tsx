@@ -37,19 +37,14 @@ const Home = () => {
   const [dragThreshold, setDragThreshold] = useState(8)
   const [hasDragged, setHasDragged] = useState(false)
   const [expandedServiceId, setExpandedServiceId] = useState<string | null>(null)
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false)
   const pageRef = useRef<HTMLDivElement | null>(null)
   const sliderRef = useRef<HTMLDivElement | null>(null)
   const videoRef = useRef<HTMLVideoElement | null>(null)
-  const videoSectionRef = useRef<HTMLDivElement | null>(null)
   const autoSlideTimeoutRef = useRef<number | null>(null)
   const servicesPausedRef = useRef(false)
   const isMobileRef = useRef(false)
   const [isMobile, setIsMobile] = useState(false)
-  
-  // Video scroll optimization refs
-  const videoTargetTimeRef = useRef(0)
-  const videoCurrentTimeRef = useRef(0)
-  const videoRafRef = useRef<number | null>(null)
   const navigate = useNavigate()
 
   // Detect mobile viewport
@@ -204,64 +199,28 @@ const Home = () => {
     setServicesPaused(false)
   }
 
+  // Handle video play/pause
+  const handleVideoClick = () => {
+    if (!videoRef.current) return
+    
+    if (isVideoPlaying) {
+      videoRef.current.pause()
+      setIsVideoPlaying(false)
+    } else {
+      videoRef.current.play()
+      setIsVideoPlaying(true)
+    }
+  }
+
+  // Handle video ended - stay on last frame
+  const handleVideoEnded = () => {
+    setIsVideoPlaying(false)
+  }
+
   useEffect(() => {
     // Advanced GSAP animations & ScrollTrigger (scoped to this page)
     gsap.registerPlugin(ScrollTrigger)
     const ctx = gsap.context(() => {
-      // Video scroll trigger with smooth interpolation
-      if (videoRef.current && videoSectionRef.current) {
-        const video = videoRef.current
-        
-        // Smooth video time updater using requestAnimationFrame
-        const smoothVideoUpdate = () => {
-          if (!videoRef.current) return
-          
-          const target = videoTargetTimeRef.current
-          const current = videoCurrentTimeRef.current
-          
-          // Smooth interpolation (lerp) - adjust 0.08 for smoothness (lower = smoother but slower)
-          const lerpFactor = 0.08
-          const newTime = current + (target - current) * lerpFactor
-          
-          // Only update if difference is significant (reduces unnecessary seeks)
-          if (Math.abs(newTime - current) > 0.01) {
-            videoCurrentTimeRef.current = newTime
-            videoRef.current.currentTime = newTime
-          }
-          
-          videoRafRef.current = requestAnimationFrame(smoothVideoUpdate)
-        }
-        
-        // Wait for video metadata to load
-        const setupVideoScrollTrigger = () => {
-          const videoDuration = video.duration || 10
-          
-          // Initialize refs
-          videoTargetTimeRef.current = 0
-          videoCurrentTimeRef.current = 0
-          
-          // Start the smooth update loop
-          videoRafRef.current = requestAnimationFrame(smoothVideoUpdate)
-          
-          ScrollTrigger.create({
-            trigger: videoSectionRef.current,
-            start: 'top top',
-            end: 'bottom bottom',
-            scrub: true, // Use true for native smoothing
-            onUpdate: (self) => {
-              // Only update target time, let RAF handle the actual seeking
-              videoTargetTimeRef.current = self.progress * videoDuration
-            },
-          })
-        }
-
-        if (video.readyState >= 1) {
-          setupVideoScrollTrigger()
-        } else {
-          video.addEventListener('loadedmetadata', setupVideoScrollTrigger, { once: true })
-        }
-      }
-
       // Hero timeline (staggered and stronger easing)
       const heroTl = gsap.timeline()
       heroTl.from('.gsap-hero-title', { y: 40, opacity: 0, duration: 0.9, ease: 'power3.out' })
@@ -331,10 +290,6 @@ const Home = () => {
       })
     }, pageRef)
     return () => {
-      // Cleanup RAF on unmount
-      if (videoRafRef.current) {
-        cancelAnimationFrame(videoRafRef.current)
-      }
       ctx.revert()
     }
   }, [])
@@ -692,151 +647,87 @@ const Home = () => {
               </div>
             </div>
 
-            {/* SLIDE 2: PRODUCT - Perawatan Mobil Dimulai dari Produk */}
-            <div className="w-full flex-shrink-0 px-6">
-              <div className="max-w-7xl mx-auto py-12" style={{ backgroundColor: colors.accent, borderRadius: '1.5rem', padding: '3rem 1.5rem' }}>
-                
-                {/* Headline */}
-                <div className="text-center mb-12">
-                  <div className="inline-block px-4 py-2 rounded-full mb-4" style={{ backgroundColor: 'rgba(255,251,219,0.15)' }}>
-                    <span className="text-xs font-semibold tracking-wider uppercase" style={{ color: 'rgba(255,251,219,0.7)' }}>Produk Profesional</span>
-                  </div>
-                  <h2 className="text-3xl md:text-4xl font-bold mb-4" style={{ color: colors.base }}>
-                    Perawatan Mobil Dimulai dari<br/>Produk yang Tepat
-                  </h2>
-                </div>
-
-                {/* 2 Product Cards - 50:50 Split */}
-                <div className="flex flex-col md:flex-row gap-8 mb-10">
-                  
-                  {/* Product 1: Polish Ban */}
-                  <div className="group flex-1 rounded-2xl overflow-hidden transition-all duration-500" style={{ backgroundColor: colors.base }}>
-                    <div className="relative h-60 overflow-hidden" style={{ backgroundColor: colors.accentLight }}>
-                      <img 
-                        src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=800&q=80" 
-                        alt="Polish Ban Premium" 
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
-                      <div className="absolute top-4 right-4 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur-sm" style={{ backgroundColor: colors.accent, color: colors.base }}>Premium</div>
-                    </div>
-                    
-                    <div className="p-6">
-                      <h3 className="text-xl font-bold mb-2" style={{ color: colors.text }}>Polish Ban Premium</h3>
-                      <p className="mb-4 text-base" style={{ color: colors.textMuted }}>Ban hitam pekat, tampilan gagah</p>
-                      <ul className="space-y-2" style={{ color: colors.textLight }}>
-                        <li className="flex items-start text-sm">
-                          <span className="mr-2" style={{ color: colors.accent }}>✓</span>
-                          <span>Kilap natural (tidak lengket)</span>
-                        </li>
-                        <li className="flex items-start text-sm">
-                          <span className="mr-2" style={{ color: colors.accent }}>✓</span>
-                          <span>Tahan lama & anti kusam</span>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-
-                  {/* Product 2: Shampoo */}
-                  <div className="group flex-1 rounded-2xl overflow-hidden transition-all duration-500" style={{ backgroundColor: colors.base }}>
-                    <div className="relative h-60 overflow-hidden" style={{ backgroundColor: colors.accentLight }}>
-                      <img 
-                        src="https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=800&q=80" 
-                        alt="Shampoo Touchless pH Balance" 
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
-                      <div className="absolute top-4 right-4 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur-sm" style={{ backgroundColor: colors.accent, color: colors.base }}>pH Balance</div>
-                    </div>
-                    
-                    <div className="p-6">
-                      <h3 className="text-xl font-bold mb-2" style={{ color: colors.text }}>Shampoo Touchless</h3>
-                      <p className="mb-4 text-base" style={{ color: colors.textMuted }}>Bersih maksimal tanpa merusak cat</p>
-                      <ul className="space-y-2" style={{ color: colors.textLight }}>
-                        <li className="flex items-start text-sm">
-                          <span className="mr-2" style={{ color: colors.accent }}>✓</span>
-                          <span>pH seimbang, aman untuk coating</span>
-                        </li>
-                        <li className="flex items-start text-sm">
-                          <span className="mr-2" style={{ color: colors.accent }}>✓</span>
-                          <span>Angkat kotoran tanpa sentuhan</span>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-
-                {/* CTA */}
-                <div className="text-center">
-                  <a 
-                    href="/booking" 
-                    className="inline-block px-8 py-3 rounded-full font-semibold text-sm tracking-wide transition-all duration-300 hover:scale-105" 
-                    style={{ backgroundColor: colors.base, color: colors.accent }}
-                  >
-                    Booking Layanan Sekarang
-                  </a>
-                </div>
-
-              </div>
-            </div>
-
           </div>
-        </div>
-
-        {/* Carousel Indicators */}
-        <div className="flex items-center justify-center gap-3 mt-8">
-          <button
-            onClick={() => setCarouselIndex(0)}
-            className="carousel-indicator w-3 h-3 rounded-full transition-all duration-300"
-            style={{
-              backgroundColor: carouselIndex === 0 ? colors.accent : '#D1D5DB',
-              transform: `scale(${carouselIndex === 0 ? 1.3 : 1})`
-            }}
-          />
-          <button
-            onClick={() => setCarouselIndex(1)}
-            className="carousel-indicator w-3 h-3 rounded-full transition-all duration-300"
-            style={{
-              backgroundColor: carouselIndex === 1 ? colors.accent : '#D1D5DB',
-              transform: `scale(${carouselIndex === 1 ? 1.3 : 1})`
-            }}
-          />
         </div>
 
       </section>
 
-      {/* SCROLL-TRIGGERED VIDEO SECTION */}
+      {/* VIDEO PRODUCT CARD - SHAMPOO TOUCHLESS */}
       <section 
-        ref={videoSectionRef}
-        className="relative w-full h-[200vh]"
-        style={{ backgroundColor: colors.base }}
+        className="py-12 md:py-16 gsap-section"
+        style={{ backgroundColor: colors.accent }}
       >
-        <div className="sticky top-0 w-full h-screen flex items-center justify-center py-12">
-          <div className="max-w-5xl w-full mx-auto px-6">
-            <div className="relative rounded-3xl overflow-hidden shadow-2xl" style={{ willChange: 'transform' }}>
-              <video
-                ref={videoRef}
-                className="w-full h-auto"
-                src={productVideo}
-                muted
-                playsInline
-                preload="auto"
-                style={{ 
-                  willChange: 'contents',
-                  backfaceVisibility: 'hidden',
-                  transform: 'translateZ(0)'
-                }}
-              />
-              {/* Optional overlay gradient */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
-            </div>
-            
-            {/* Scroll indicator */}
-            <div className="mt-6 flex flex-col items-center gap-2" style={{ color: colors.textLight }}>
-              <span className="text-sm font-medium tracking-wide">Scroll untuk melihat</span>
-              <div className="w-6 h-10 border-2 rounded-full flex justify-center pt-2" style={{ borderColor: colors.accent }}>
-                <div className="w-1.5 h-3 rounded-full animate-bounce" style={{ backgroundColor: colors.accent }} />
+        <div className="max-w-2xl mx-auto px-4">
+          {/* Header */}
+          <div className="text-center mb-8">
+            <div className="inline-block px-3 py-1 rounded-full mb-3 text-xs font-semibold" style={{ backgroundColor: 'rgba(255,251,219,0.15)', color: 'rgba(255,251,219,0.8)' }}>PRODUK UNGGULAN</div>
+            <h2 className="text-2xl md:text-3xl font-bold mb-3" style={{ color: colors.base }}>
+              Bersih Maksimal, Tanpa Sentuhan
+            </h2>
+            <p className="text-sm md:text-base" style={{ color: 'rgba(255,251,219,0.7)' }}>
+              Shampoo Touchless dengan pH Balance — busa aktif yang mengangkat kotoran membandel tanpa menyentuh permukaan cat.
+            </p>
+          </div>
+          
+          {/* Video Card */}
+          <div 
+            className="relative rounded-xl overflow-hidden shadow-xl cursor-pointer group"
+            onClick={handleVideoClick}
+            style={{ backgroundColor: colors.base }}
+          >
+            <video
+              ref={videoRef}
+              className="w-full h-auto block"
+              src={productVideo}
+              playsInline
+              preload="metadata"
+              onEnded={handleVideoEnded}
+            />
+            {/* Play button - bottom right corner */}
+            {!isVideoPlaying && (
+              <div className="absolute bottom-3 right-3">
+                <div 
+                  className="w-10 h-10 rounded-full flex items-center justify-center shadow-md transition-all group-hover:scale-110 group-hover:shadow-lg"
+                  style={{ backgroundColor: colors.accent }}
+                >
+                  <svg 
+                    className="w-4 h-4 ml-0.5" 
+                    fill="white" 
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M8 5v14l11-7z"/>
+                  </svg>
+                </div>
               </div>
+            )}
+            {/* Pause indicator when playing - bottom right */}
+            {isVideoPlaying && (
+              <div className="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div 
+                  className="w-10 h-10 rounded-full flex items-center justify-center bg-black/60 shadow-md"
+                >
+                  <svg 
+                    className="w-4 h-4" 
+                    fill="white" 
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                  </svg>
+                </div>
+              </div>
+            )}
+          </div>
+          
+          {/* Product highlights */}
+          <div className="flex flex-wrap justify-center gap-4 mt-6">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium" style={{ backgroundColor: 'rgba(255,251,219,0.15)', color: colors.base }}>
+              <span style={{ color: 'rgba(255,251,219,0.6)' }}>✓</span> pH Seimbang
+            </div>
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium" style={{ backgroundColor: 'rgba(255,251,219,0.15)', color: colors.base }}>
+              <span style={{ color: 'rgba(255,251,219,0.6)' }}>✓</span> Aman untuk Coating
+            </div>
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium" style={{ backgroundColor: 'rgba(255,251,219,0.15)', color: colors.base }}>
+              <span style={{ color: 'rgba(255,251,219,0.6)' }}>✓</span> Busa Aktif Premium
             </div>
           </div>
         </div>
