@@ -335,7 +335,11 @@ export async function getAvailableTimeSlots(bookingDate: string, serviceId?: str
       if (slotsError) throw slotsError
 
       let ensuredSlots = slots || []
-      if (ensuredSlots.length === 0) {
+      
+      // Allow temporary disabling auto-generation via env variable
+      const autoGenerateEnabled = import.meta.env.VITE_AUTO_GENERATE_SLOTS !== 'false'
+      
+      if (ensuredSlots.length === 0 && autoGenerateEnabled) {
         const generated = await generateTimeSlots(bookingDate, serviceId)
         ensuredSlots = generated || []
       }
