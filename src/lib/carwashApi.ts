@@ -901,8 +901,9 @@ export async function adminGenerateMonthTimeSlots() {
     const results = []
 
     // Generate slots for each day in month
-    for (let d = new Date(monthStart); d <= monthEnd; d.setDate(d.getDate() + 1)) {
-      const dateStr = d.toISOString().split('T')[0]
+    const currentDate = new Date(monthStart)
+    while (currentDate <= monthEnd) {
+      const dateStr = currentDate.toISOString().split('T')[0]
 
       // For each service
       for (const service of services) {
@@ -976,6 +977,8 @@ export async function adminGenerateMonthTimeSlots() {
           }
         }
       }
+
+        currentDate.setDate(currentDate.getDate() + 1)
     }
 
     return {

@@ -253,8 +253,9 @@ export async function adminGenerateMonthTimeSlots() {
     let totalGenerated = 0
     const results = []
 
-    for (let d = new Date(monthStart); d <= monthEnd; d.setDate(d.getDate() + 1)) {
-      const dateStr = d.toISOString().split('T')[0]
+    const currentDate = new Date(monthStart)
+    while (currentDate <= monthEnd) {
+      const dateStr = currentDate.toISOString().split('T')[0]
 
       for (const service of services) {
         const { data: existing } = await supabase
@@ -305,6 +306,8 @@ export async function adminGenerateMonthTimeSlots() {
           }
         }
       }
+
+      currentDate.setDate(currentDate.getDate() + 1)
     }
 
     return { success: true, totalGenerated, results }
