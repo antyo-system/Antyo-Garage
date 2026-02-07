@@ -1,7 +1,5 @@
 # 🚗 IA Garage Carwash
 
-
-
 Website layanan carwash profesional dengan sistem reservasi online yang mudah digunakan. Memudahkan pelanggan untuk melihat layanan, memesan, dan melihat portofolio hasil kerja kami.
 
 ---
@@ -20,7 +18,8 @@ Website layanan carwash profesional dengan sistem reservasi online yang mudah di
 
 ### ✅ **Fitur Sudah Implemented**
 
-#### 1. **Home Page** 
+#### 1. **Home Page**
+
 - Hero section dengan brand introduction
 - Call-to-action ke halaman reservasi
 - Responsive design untuk semua devices
@@ -28,12 +27,14 @@ Website layanan carwash profesional dengan sistem reservasi online yang mudah di
 #### 2. **Reservasi Layanan** (Services + Booking gabung dalam 1 halaman)
 
 **Showcase Layanan:**
+
 - 4 paket layanan: Basic Wash, Premium Wash, Detailing, Full Service
 - Detail harga, durasi, dan fitur setiap paket
 - Card design yang menarik dan informatif
 - Tombol "Pilih Paket" untuk trigger booking
 
 **Multi-Step Booking Form:**
+
 - **Step 1**: Pilih Layanan (radio buttons dengan preview)
 - **Step 2**: Pilih Jadwal (calendar + time slots dengan status ketersediaan)
 - **Step 3**: Detail Kendaraan (tipe, plat nomor, warna, catatan khusus)
@@ -45,6 +46,7 @@ Website layanan carwash profesional dengan sistem reservasi online yang mudah di
 - Pre-selected service saat klik "Pilih Paket"
 
 #### 3. **Galeri Hasil Kerja** (Before-After Gallery)
+
 - Interactive before-after slider dengan drag/touch support
 - 6+ showcase items dengan berbagai jenis layanan
 - Filter berdasarkan jenis layanan
@@ -53,19 +55,23 @@ Website layanan carwash profesional dengan sistem reservasi online yang mudah di
 - CTA link ke halaman reservasi
 
 #### 4. **Navigation Bar**
+
 - Logo/Brand name "IA Garage"
 - Menu: Home, **Reservasi Layanan**, Gallery, About, Contact, Login
 - Responsive mobile navigation
 - Styling profesional dengan warna blue accent
 
 #### 5. **About Page** (Basic template)
+
 - Informasi tentang IA Garage
 - Visi & misi perusahaan
 
 #### 6. **Contact Page** (Basic template)
+
 - Form kontak untuk inquiries
 
 #### 7. **Login Page** (Basic template)
+
 - Authentication interface
 
 ---
@@ -73,6 +79,7 @@ Website layanan carwash profesional dengan sistem reservasi online yang mudah di
 ## 🚧 Fitur yang Akan Datang
 
 ### Fase 2 - Backend & Database
+
 - [ ] Backend server (Node.js/Express)
 - [ ] Database (PostgreSQL/MongoDB)
 - [ ] API Endpoints untuk booking
@@ -80,17 +87,20 @@ Website layanan carwash profesional dengan sistem reservasi online yang mudah di
 - [ ] Email & SMS notifications
 
 ### Fase 3 - Payment Integration
+
 - [ ] Payment gateway (Midtrans, Xendit)
 - [ ] Invoice generation
 - [ ] Payment tracking
 
 ### Fase 4 - Customer Features
+
 - [ ] Customer profile & history
 - [ ] Reschedule & cancellation
 - [ ] Rating & review system
 - [ ] Push notifications
 
 ### Fase 5 - Admin Features
+
 - [ ] Admin dashboard
 - [ ] Booking management
 - [ ] Analytics & reports
@@ -99,11 +109,11 @@ Website layanan carwash profesional dengan sistem reservasi online yang mudah di
 
 ## 📋 Harga Layanan
 
-| Paket | Harga | Durasi |
-|-------|-------|--------|
-| Basic Wash | Rp 50.000 | 30 min |
+| Paket        | Harga      | Durasi |
+| ------------ | ---------- | ------ |
+| Basic Wash   | Rp 50.000  | 30 min |
 | Premium Wash | Rp 100.000 | 45 min |
-| Detailing | Rp 150.000 | 60 min |
+| Detailing    | Rp 150.000 | 60 min |
 | Full Service | Rp 200.000 | 90 min |
 
 ---
@@ -111,6 +121,7 @@ Website layanan carwash profesional dengan sistem reservasi online yang mudah di
 ## 🚀 Setup & Run
 
 ### Prerequisites
+
 - Node.js v16+
 - npm atau yarn
 
@@ -171,7 +182,7 @@ Mobile: iOS Safari, Chrome Mobile
 
 ## 📧 Contact
 
-- Email: support@iagarage.com
+- Email: support@antyogarage.com
 - Phone: 0812-XXXX-XXXX
 - Jam Operasional: Senin-Minggu, 08:00-18:00
 
@@ -179,4 +190,4 @@ Mobile: iOS Safari, Chrome Mobile
 
 © 2026 IA Garage Carwash. All rights reserved.
 
-**Version**: 0.1.0 (Beta) | **Last Updated**: February 2026 | **Status**: Active Development 
+**Version**: 0.1.0 (Beta) | **Last Updated**: February 2026 | **Status**: Active Development

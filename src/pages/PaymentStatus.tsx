@@ -221,7 +221,7 @@ export default function PaymentStatus() {
         <div className="mt-6 pt-6 border-t text-center">
           <p className="text-sm text-gray-600 mb-2">Butuh bantuan?</p>
           <p className="text-sm font-medium text-blue-600">
-            📞 +62-XXX-XXXX-XXXX atau 💬 cs@iagaragewash.com
+            📞 +62-XXX-XXXX-XXXX atau 💬 cs@antyogaragewash.com
           </p>
         </div>
       </div>

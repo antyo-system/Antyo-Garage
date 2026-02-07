@@ -101,7 +101,7 @@ export default function Header() {
           {/* LEFT: Logo */}
           <div className="flex-shrink-0">
             <Link to="/" className="flex items-center gap-3">
-              <img src={logo} alt="iagarage logo" className="w-12 h-12 object-contain" />
+              <img src={logo} alt="Antyo Garage logo" className="w-12 h-12 object-contain" />
             </Link>
           </div>
 

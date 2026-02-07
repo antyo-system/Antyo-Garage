@@ -22,7 +22,7 @@ export default function Footer(){
         </div>
 
         <div className="text-center text-sm mb-3" style={{ color: colors.textLight }}>
-          © {new Date().getFullYear()} iagarage Carwash
+          © {new Date().getFullYear()} Antyo Garage Carwash
         </div>
         <div className="text-center text-xs" style={{ color: colors.textLight }}>
           Powered by{' '}

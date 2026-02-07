@@ -3,34 +3,34 @@
  * Endpoint: /api/send-verification
  */
 
-const RESEND_API_KEY = process.env.VITE_RESEND_API_KEY
-const FROM_EMAIL = process.env.VITE_FROM_EMAIL || 'noreply@iagarage.com'
+const RESEND_API_KEY = process.env.VITE_RESEND_API_KEY;
+const FROM_EMAIL = process.env.VITE_FROM_EMAIL || "noreply@antyogarage.com";
 
 export default async function handler(req, res) {
   // Only allow POST
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' })
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const { email, token, fullName } = req.body
+  const { email, token, fullName } = req.body;
 
   if (!email || !token) {
-    return res.status(400).json({ error: 'Email and token are required' })
+    return res.status(400).json({ error: "Email and token are required" });
   }
 
   try {
-    const verificationUrl = `${req.headers.origin || 'http://localhost:5173'}/verify-email?token=${token}`
+    const verificationUrl = `${req.headers.origin || "http://localhost:5173"}/verify-email?token=${token}`;
 
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
       headers: {
-        'Authorization': `Bearer ${RESEND_API_KEY}`,
-        'Content-Type': 'application/json',
+        Authorization: `Bearer ${RESEND_API_KEY}`,
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({
         from: FROM_EMAIL,
         to: email,
-        subject: 'Verifikasi Email - IA Garage Carwash',
+        subject: "Verifikasi Email - IA Garage Carwash",
         html: `
           <!DOCTYPE html>
           <html>
@@ -50,7 +50,7 @@ export default async function handler(req, res) {
                 <h1>🚗 IA Garage Carwash</h1>
               </div>
               <div class="content">
-                <h2>Halo ${fullName || 'User'},</h2>
+                <h2>Halo ${fullName || "User"},</h2>
                 <p>Terima kasih telah mendaftar di IA Garage Carwash!</p>
                 <p>Klik tombol di bawah untuk verifikasi email Anda:</p>
                 <center>
@@ -71,17 +71,17 @@ export default async function handler(req, res) {
           </html>
         `,
       }),
-    })
+    });
 
-    const data = await response.json()
+    const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.message || 'Failed to send email')
+      throw new Error(data.message || "Failed to send email");
     }
 
-    return res.status(200).json({ success: true, messageId: data.id })
+    return res.status(200).json({ success: true, messageId: data.id });
   } catch (error) {
-    console.error('Error sending verification email:', error)
-    return res.status(500).json({ error: error.message })
+    console.error("Error sending verification email:", error);
+    return res.status(500).json({ error: error.message });
   }
 }

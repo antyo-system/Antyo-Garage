@@ -12,7 +12,7 @@ Tambahkan ke file `.env`:
 
 ```env
 VITE_RESEND_API_KEY=re_xxxxxxxxxxxxx
-VITE_FROM_EMAIL=noreply@iagarage.com
+VITE_FROM_EMAIL=noreply@antyogarage.com
 ```
 
 ## 3. Vercel Deployment
@@ -20,6 +20,7 @@ VITE_FROM_EMAIL=noreply@iagarage.com
 File `api/send-verification.js` sudah dibuat sebagai Vercel Serverless Function.
 
 Deploy ke Vercel:
+
 ```bash
 vercel --prod
 ```
@@ -36,13 +37,15 @@ Disable email confirmation dari Supabase (karena pakai custom Resend):
 ## 5. Testing Email Verification
 
 ### Test di Development
+
 1. Register user baru di http://localhost:5173/register
-2. API akan memanggil `/api/send-verification` 
+2. API akan memanggil `/api/send-verification`
 3. Cek console untuk error (kalau local API belum deploy)
 
 ### Test di Production (setelah deploy)
+
 1. Register user baru di production URL
-2. Cek email inbox untuk verification email dari "noreply@iagarage.com"
+2. Cek email inbox untuk verification email dari "noreply@antyogarage.com"
 3. Klik link verification
 4. User akan di-redirect ke `/verify-email?token=xxx`
 5. Token akan diverifikasi via Supabase
@@ -51,6 +54,7 @@ Disable email confirmation dari Supabase (karena pakai custom Resend):
 ## 6. Email Template Customization
 
 Edit file [api/send-verification.js](api/send-verification.js) untuk customize:
+
 - Subject line
 - HTML template
 - Branding/logo
@@ -62,19 +66,20 @@ Edit file [api/send-verification.js](api/send-verification.js) untuk customize:
 Untuk email production dari domain Anda sendiri:
 
 1. Login ke [Resend Dashboard](https://resend.com/domains)
-2. Tambah domain (misal: iagarage.com)
+2. Tambah domain (misal: antyogarage.com)
 3. Add DNS records yang diminta:
    - SPF record
    - DKIM record
    - DMARC record (optional)
 4. Verify domain
-5. Update `VITE_FROM_EMAIL=noreply@iagarage.com`
+5. Update `VITE_FROM_EMAIL=noreply@antyogarage.com`
 
 ## 8. Error Handling
 
-Jika email gagal terkirim, user tetap bisa login tapi akan muncul warning "Email belum diverifikasi". 
+Jika email gagal terkirim, user tetap bisa login tapi akan muncul warning "Email belum diverifikasi".
 
 Untuk menangani ini, bisa tambahkan:
+
 1. Resend verification button di dashboard
 2. Auto-reminder setelah 24 jam
 3. Manual verification oleh admin

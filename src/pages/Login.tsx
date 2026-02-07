@@ -130,7 +130,7 @@ export default function Login() {
               <Car size={28} style={{ color: colors.base }} />
             </div>
             <span className="text-2xl font-bold" style={{ color: colors.white }}>
-              iaGarage
+              Antyo Garage
             </span>
           </Link>
         </div>
@@ -178,7 +178,7 @@ export default function Login() {
         {/* Footer */}
         <div className="relative z-10">
           <p className="text-sm opacity-60" style={{ color: colors.white }}>
-            © 2026 iaGarage. All rights reserved.
+            © 2026 Antyo Garage. All rights reserved.
           </p>
         </div>
       </div>
@@ -196,7 +196,7 @@ export default function Login() {
                 <Car size={24} style={{ color: colors.white }} />
               </div>
               <span className="text-xl font-bold" style={{ color: colors.accent }}>
-                iaGarage
+                Antyo Garage
               </span>
             </Link>
           </div>
