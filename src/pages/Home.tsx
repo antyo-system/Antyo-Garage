@@ -13,18 +13,20 @@ const matchaImg = new URL('../assets/matcha.png', import.meta.url).href
 const mieayamImg = new URL('../assets/mieayam.png', import.meta.url).href
 const kopsuarenImg = new URL('../assets/kopsuaren.png', import.meta.url).href
 const productVideo = new URL('../assets/product.mp4', import.meta.url).href
+const personImg = "https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=900&q=80"
 
 import CafeCarousel from '../components/CafeCarousel';
 import cafeBg from '../assets/backgrounds/cafe-bg.png';
-// 🎨 Color Palette
+// 🎨 Color Palette — upgraded to elegant/premium
 const colors = {
-  base: '#FFFBDB',      // Off-white hangat - 60-70%
-  text: '#000000',      // Primary text - 20-25%
-  textMuted: 'rgba(0,0,0,0.85)', // Body text (softer)
-  textLight: 'rgba(0,0,0,0.6)',  // Secondary text
-  accent: '#2E4057',    // Deep muted blue - 5-10%
-  accentHover: '#1D2A3A', // Darker accent for hover
-  accentLight: 'rgba(46,64,87,0.1)', // Light accent background
+  base: '#F8F7F5',           // very light warm base
+  text: '#0B1220',           // deep, crisp primary text
+  textMuted: 'rgba(11,18,32,0.78)', // softened body text
+  textLight: 'rgba(11,18,32,0.56)', // secondary text
+  accent: '#0B2545',         // deep navy (primary brand color)
+  accentHover: '#071834',    // darker navy on hover
+  accentLight: 'rgba(11,37,69,0.06)', // subtle navy tint background
+  accentGold: '#D4AF37',     // premium gold accent for highlights
 }
 
 const Home = () => {
@@ -81,8 +83,16 @@ const Home = () => {
     autoSlideTimeoutRef.current = window.setTimeout(() => {
       if (!sliderRef.current) return
 
-      const cardWidth = 384 + 32 // w-96 + gap-8
-      const scrollAmount = cardWidth * 3 // 3 cards
+      // Determine card width dynamically (card + gap). The DOM layout uses a
+      // flex container with individual wrappers, and Tailwind `gap-5` (~20px).
+      const firstWrapper = sliderRef.current.querySelector('.flex > div') as HTMLElement | null
+      const gap = 20 // px (matches Tailwind `gap-5`)
+      const baseCardWidth = firstWrapper ? firstWrapper.clientWidth : (isMobileRef.current ? 288 : 320)
+      const cardWidth = baseCardWidth + gap
+
+      // Scroll by the number of fully visible cards to move a "page" at a time.
+      const visibleCount = Math.max(1, Math.floor(sliderRef.current.clientWidth / cardWidth))
+      const scrollAmount = cardWidth * visibleCount
       const maxScroll = sliderRef.current.scrollWidth - sliderRef.current.clientWidth
       const currentScroll = sliderRef.current.scrollLeft
       const nextScroll = currentScroll + scrollAmount
@@ -100,7 +110,7 @@ const Home = () => {
         window.clearTimeout(autoSlideTimeoutRef.current)
         autoSlideTimeoutRef.current = null
       }
-    }, isMobileRef.current ? 6500 : 5000) // 6.5s for mobile, 5s for desktop
+    }, 4000) // 4s auto-advance
   }
 
   useEffect(() => {
@@ -185,7 +195,8 @@ const Home = () => {
   useEffect(() => {
     // Advanced GSAP animations & ScrollTrigger (scoped to this page)
     gsap.registerPlugin(ScrollTrigger)
-    const ctx = gsap.context(() => {
+      const cleanupFns: Array<() => void> = []
+      const ctx = gsap.context(() => {
       // Hero timeline (staggered and stronger easing)
       const heroTl = gsap.timeline()
       heroTl.from('.gsap-hero-title', { y: 40, opacity: 0, duration: 0.9, ease: 'power3.out' })
@@ -216,34 +227,134 @@ const Home = () => {
       })
 
       // Service cards pop with 3D effect
-      gsap.from('.service-card', {
-        rotateX: -6,
-        y: 30,
+      // Service cards entrance animation (polished, non-intrusive)
+      const serviceEntranceTl = gsap.timeline()
+      // entrance without rotations/translates to keep rendering crisp
+      serviceEntranceTl.from('.service-card', {
+        scale: 0.99,
         opacity: 0,
-        duration: 0.9,
-        stagger: 0.08,
-        transformOrigin: 'center top',
-        ease: 'back.out(1.2)'
+        duration: 0.7,
+        stagger: 0.06,
+        transformOrigin: 'center center',
+        ease: 'power2.out'
       })
 
-      // Hover interactions on service cards (add/remove listeners scoped)
-      const cardEls = gsap.utils.toArray('.service-card') as HTMLElement[]
-      cardEls.forEach((el) => {
-        const enter = () => {
-          gsap.to(el, { scale: 1.05, y: -6, boxShadow: '0 30px 50px rgba(0,0,0,0.18)', duration: 0.35, ease: 'power3.out' })
+
+      // Emphasis system: cards near the center of the slider get scaled/brightened.
+      // Uses requestAnimationFrame batching to avoid heavy continuous loops.
+      const sliderEl = sliderRef.current
+      if (sliderEl) {
+        const cards = Array.from(sliderEl.querySelectorAll('.service-card')) as HTMLElement[]
+        const last = new WeakMap<HTMLElement, { s: number; o: number }>()
+        let rafRequested = false
+
+        const applyVisuals = () => {
+          const sliderRect = sliderEl.getBoundingClientRect()
+          const centerX = sliderRect.left + sliderRect.width / 2
+
+          cards.forEach((card) => {
+            const rect = card.getBoundingClientRect()
+            const cardCenter = rect.left + rect.width / 2
+            const dist = Math.abs(cardCenter - centerX)
+
+            // Normalize distance: 0 => center, 1 => edge (or beyond)
+            const norm = Math.min(1, dist / (sliderRect.width / 2))
+
+            // Map normalized distance to desired scale & opacity ranges
+            const scale = 1.04 - (0.08 * norm) // 1.04 -> 0.96
+            const opacity = 1 - (0.3 * norm) // 1 -> 0.7
+
+              const prev = last.get(card)
+              const changed = !prev || Math.abs(prev.s - scale) > 0.001 || Math.abs(prev.o - opacity) > 0.005
+              if (changed) {
+                last.set(card, { s: scale, o: opacity })
+                // subtle rotateY and lift for depth
+                // Avoid scaling (prevents blurry rendering) — animate opacity only
+                gsap.to(card, { opacity, duration: 0.32, ease: 'power2.out' })
+                // elevate centered cards visually via outline and zIndex (no blur)
+                const z = Math.round((1 - norm) * 100)
+                card.style.zIndex = String(z)
+                if (norm < 0.12) {
+                  card.style.outline = '2px solid rgba(46,64,87,0.08)'
+                  card.style.outlineOffset = '2px'
+                } else {
+                  card.style.outline = 'none'
+                  card.style.outlineOffset = '0px'
+                }
+              }
+          })
         }
-        const leave = () => {
-          gsap.to(el, { scale: 1, y: 0, boxShadow: '0 10px 20px rgba(0,0,0,0.08)', duration: 0.35, ease: 'power3.out' })
+
+        const onScrollOrResize = () => {
+          if (rafRequested) return
+          rafRequested = true
+          requestAnimationFrame(() => {
+            applyVisuals()
+            rafRequested = false
+          })
         }
-        el.addEventListener('mouseenter', enter)
-        el.addEventListener('mouseleave', leave)
-        el.addEventListener('focus', enter)
-        el.addEventListener('blur', leave)
-      })
+
+        // Initial apply + small one-time center pulse after entrance
+        applyVisuals()
+        // after entrance timeline completes, pulse the most centered card once
+        serviceEntranceTl.call(() => {
+          // find most centered card
+          let best: HTMLElement | null = null
+          let bestDist = Infinity
+          const sliderRect = sliderEl.getBoundingClientRect()
+          const centerX = sliderRect.left + sliderRect.width / 2
+          cards.forEach((card) => {
+            const rect = card.getBoundingClientRect()
+            const cardCenter = rect.left + rect.width / 2
+            const dist = Math.abs(cardCenter - centerX)
+            if (dist < bestDist) { bestDist = dist; best = card }
+          })
+          if (best) {
+            gsap.to(best, { scale: 1.045, duration: 0.45, yoyo: true, repeat: 1, ease: 'power2.inOut' })
+          }
+        })
+
+        sliderEl.addEventListener('scroll', onScrollOrResize, { passive: true })
+        window.addEventListener('resize', onScrollOrResize)
+
+        // Desktop hover polish - subtle raise and shadow (does not apply on mobile)
+        const isMobile = isMobileRef.current
+        if (!isMobile) {
+          cards.forEach((card) => {
+            const enter = () => {
+              // avoid scale on hover to keep image crisp; slightly raise opacity instead
+              gsap.to(card, { opacity: 1, duration: 0.18, ease: 'power2.out' })
+            }
+            const leave = () => {
+              // restore by re-running visuals (will animate back)
+              onScrollOrResize()
+            }
+            card.addEventListener('mouseenter', enter)
+            card.addEventListener('mouseleave', leave)
+            card.addEventListener('focus', enter)
+            card.addEventListener('blur', leave)
+
+            // push removal of these listeners into cleanupFns
+            cleanupFns.push(() => {
+              card.removeEventListener('mouseenter', enter)
+              card.removeEventListener('mouseleave', leave)
+              card.removeEventListener('focus', enter)
+              card.removeEventListener('blur', leave)
+            })
+          })
+        }
+
+        // Cleanup handlers when context unmounts
+        cleanupFns.push(() => {
+          sliderEl.removeEventListener('scroll', onScrollOrResize)
+          window.removeEventListener('resize', onScrollOrResize)
+        })
+      }
     }, pageRef)
-    return () => {
-      ctx.revert()
-    }
+      return () => {
+        cleanupFns.forEach((fn) => fn())
+        ctx.revert()
+      }
   }, [])
 
   return (
@@ -388,13 +499,14 @@ const Home = () => {
                 {services.map((s) => (
                   <div key={s.slug} className="flex-shrink-0 relative">
                     {/* CARD - Clean & consistent */}
-                    <div className="w-72 md:w-80 aspect-[4/3] relative rounded-xl overflow-hidden shadow-md group/card select-none">
+                    <div className="service-card w-72 md:w-80 aspect-[4/3] relative rounded-xl overflow-hidden shadow-md group/card select-none" style={{ willChange: 'transform', transformStyle: 'preserve-3d', backfaceVisibility: 'hidden', transform: 'translateZ(0)' }}>
                       {/* Image */}
                       <img
                         src={s.img}
                         alt={s.name}
                         draggable="false"
                         className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover/card:scale-105"
+                        style={{ willChange: 'transform', transform: 'translateZ(0)' }}
                       />
 
                       {/* Gradient overlay */}
@@ -645,39 +757,225 @@ const Home = () => {
         </div>
       </section>
 
+{/* KENAPA PILIH KAMI — PREMIUM FINAL */}
+<section
+  className="py-20 relative overflow-hidden"
+  style={{
+    background: "linear-gradient(180deg,#F8F6F1 0%,#F3EFE6 100%)"
+  }}
+>
 
-      {/* KENAPA PILIH KAMI */}
-      <section className="py-16 gsap-section" style={{ backgroundColor: colors.base }}>
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div>
-              <span className="inline-block px-3 py-1 rounded-full mb-4 text-xs font-semibold tracking-wide" style={{ backgroundColor: colors.accentLight, color: colors.accent }}>KEUNGGULAN</span>
-              <h2 className="text-3xl font-bold mb-4" style={{ color: colors.text }}>Kenapa Pilih Kami</h2>
-              <p className="mb-6 text-sm" style={{ color: colors.textLight }}>Layanan cepat, staf berpengalaman, dan hasil konsisten membuat pelanggan percaya pada kami.</p>
-              <ul className="space-y-3 text-sm" style={{ color: colors.textMuted }}>
-                <li className="flex gap-2"><span style={{ color: colors.accent }}>✔</span> Cepat & Rapi — layanan efisien tanpa mengurangi kualitas</li>
-                <li className="flex gap-2"><span style={{ color: colors.accent }}>✔</span> Alat & Produk Profesional — bahan berkualitas tinggi</li>
-                <li className="flex gap-2"><span style={{ color: colors.accent }}>✔</span> Garansi Kepuasan — jika tidak puas, kami bantu perbaiki</li>
-              </ul>
+  {/* GOLD LIGHT */}
+  <div
+    className="absolute right-[-120px] top-[-120px] w-[420px] h-[420px] rounded-full blur-3xl opacity-30"
+    style={{
+      background:
+        "radial-gradient(circle, rgba(212,175,55,0.35) 0%, rgba(212,175,55,0.15) 40%, transparent 70%)"
+    }}
+  />
+
+
+  <div className="max-w-7xl mx-auto px-6 relative z-10">
+
+    <div className="grid md:grid-cols-2 gap-14 items-center">
+
+
+      {/* LEFT */}
+      <div>
+
+        {/* BADGE */}
+        <div
+          className="inline-block px-5 py-2 rounded-full text-xs font-semibold mb-5 shadow-sm"
+          style={{
+            background:
+              "linear-gradient(135deg,#F7E7B5 0%,#E2C878 100%)",
+            color: "#6B4F1D"
+          }}
+        >
+          KEUNGGULAN
+        </div>
+
+
+        <h2
+          className="text-4xl md:text-5xl font-bold mb-4"
+          style={{ color: colors.text }}
+        >
+          Kenapa Pilih Kami?
+        </h2>
+
+
+        <p
+          className="mb-10 max-w-lg"
+          style={{ color: colors.textLight }}
+        >
+          Layanan cepat, staf berpengalaman, dan hasil konsisten membuat pelanggan percaya pada kami.
+        </p>
+
+
+
+        {/* CARDS */}
+        <div className="grid sm:grid-cols-3 gap-5">
+
+
+          {/* CARD */}
+          <div
+            className="rounded-2xl p-6 hover:-translate-y-1 transition"
+            style={{
+              background: "white",
+              border: "1px solid rgba(212,175,55,0.18)",
+              boxShadow: "0 10px 25px rgba(0,0,0,0.06)"
+            }}
+          >
+
+            <div
+              className="w-12 h-12 rounded-xl flex items-center justify-center mb-4"
+              style={{
+                background:
+                  "linear-gradient(135deg,#F7E7B5,#E2C878)"
+              }}
+            />
+
+            <h3 className="font-semibold mb-1">
+              Cepat & Rapi
+            </h3>
+
+            <p className="text-xs text-gray-500">
+              Layanan efisien tanpa mengurangi kualitas.
+            </p>
+
+          </div>
+
+
+
+          {/* CARD */}
+          <div
+            className="rounded-2xl p-6 hover:-translate-y-1 transition"
+            style={{
+              background: "white",
+              border: "1px solid rgba(212,175,55,0.18)",
+              boxShadow: "0 10px 25px rgba(0,0,0,0.06)"
+            }}
+          >
+
+            <div
+              className="w-12 h-12 rounded-xl flex items-center justify-center mb-4"
+              style={{
+                background:
+                  "linear-gradient(135deg,#F7E7B5,#E2C878)"
+              }}
+            />
+
+            <h3 className="font-semibold mb-1">
+              Alat Profesional
+            </h3>
+
+            <p className="text-xs text-gray-500">
+              Produk berkualitas premium.
+            </p>
+
+          </div>
+
+
+
+          {/* CARD */}
+          <div
+            className="rounded-2xl p-6 hover:-translate-y-1 transition"
+            style={{
+              background: "white",
+              border: "1px solid rgba(212,175,55,0.18)",
+              boxShadow: "0 10px 25px rgba(0,0,0,0.06)"
+            }}
+          >
+
+            <div
+              className="w-12 h-12 rounded-xl flex items-center justify-center mb-4"
+              style={{
+                background:
+                  "linear-gradient(135deg,#F7E7B5,#E2C878)"
+              }}
+            />
+
+            <h3 className="font-semibold mb-1">
+              Garansi Kepuasan
+            </h3>
+
+            <p className="text-xs text-gray-500">
+              Kami pastikan hasil terbaik.
+            </p>
+
+          </div>
+
+
+        </div>
+
+      </div>
+
+
+
+      {/* RIGHT */}
+      <div>
+
+        <div
+          className="rounded-3xl p-10"
+          style={{
+            background:
+              "linear-gradient(135deg,#0B2545 0%,#133B6B 100%)",
+            boxShadow: "0 25px 60px rgba(0,0,0,0.25)"
+          }}
+        >
+
+          <div className="mb-8">
+            <div
+              className="text-5xl font-bold"
+              style={{ color: colors.accentGold }}
+            >
+              12k+
             </div>
-
-            <div className="grid grid-cols-3 gap-4 text-center">
-              <div className="bg-white p-4 rounded-xl shadow-sm">
-                <h3 className="text-2xl md:text-3xl font-bold" style={{ color: colors.accent }}>12k+</h3>
-                <p className="text-xs mt-1" style={{ color: colors.textLight }}>Pekerjaan Selesai</p>
-              </div>
-              <div className="bg-white p-4 rounded-xl shadow-sm">
-                <h3 className="text-2xl md:text-3xl font-bold" style={{ color: colors.accent }}>50+</h3>
-                <p className="text-xs mt-1" style={{ color: colors.textLight }}>Staf Profesional</p>
-              </div>
-              <div className="bg-white p-4 rounded-xl shadow-sm">
-                <h3 className="text-2xl md:text-3xl font-bold" style={{ color: colors.accent }}>10k+</h3>
-                <p className="text-xs mt-1" style={{ color: colors.textLight }}>Pelanggan Puas</p>
-              </div>
+            <div className="text-white/80 text-sm">
+              Pekerjaan Selesai
             </div>
           </div>
+
+
+          <div className="mb-8">
+            <div
+              className="text-5xl font-bold"
+              style={{ color: colors.accentGold }}
+            >
+              50+
+            </div>
+            <div className="text-white/80 text-sm">
+              Staf Profesional
+            </div>
+          </div>
+
+
+          <div>
+            <div
+              className="text-5xl font-bold"
+              style={{ color: colors.accentGold }}
+            >
+              10k+
+            </div>
+            <div className="text-white/80 text-sm">
+              Pelanggan Puas
+            </div>
+          </div>
+
+
         </div>
-      </section>
+
+      </div>
+
+
+    </div>
+
+  </div>
+
+</section>
+
+
+
       {/* CARA BOOKING */}
       <section className="py-16 gsap-section">
         <div className="max-w-4xl mx-auto px-6">
