@@ -1,4 +1,4 @@
-# 🚗 IA Garage Carwash
+# 🚗 Antyo Garage Carwash
 
 Website layanan carwash profesional dengan sistem reservasi online yang mudah digunakan. Memudahkan pelanggan untuk melihat layanan, memesan, dan melihat portofolio hasil kerja kami.
 
@@ -188,6 +188,6 @@ Mobile: iOS Safari, Chrome Mobile
 
 ---
 
-© 2026 IA Garage Carwash. All rights reserved.
+© 2026 Antyo Garage Carwash. All rights reserved.
 
 **Version**: 0.1.0 (Beta) | **Last Updated**: February 2026 | **Status**: Active Development
