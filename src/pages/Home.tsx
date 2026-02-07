@@ -14,6 +14,9 @@ const mieayamImg = new URL('../assets/mieayam.png', import.meta.url).href
 const kopsuarenImg = new URL('../assets/kopsuaren.png', import.meta.url).href
 const productVideo = new URL('../assets/product.mp4', import.meta.url).href
 const personImg = "https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=900&q=80"
+const cardCepat = new URL('../assets/cards/card-cepat.png', import.meta.url).href
+const cardAlat = new URL('../assets/cards/card-alat.png', import.meta.url).href
+const cardGaransi = new URL('../assets/cards/card-garansi.png', import.meta.url).href
 
 import CafeCarousel from '../components/CafeCarousel';
 import cafeBg from '../assets/backgrounds/cafe-bg.png';
@@ -813,103 +816,49 @@ const Home = () => {
 
 
 
-        {/* CARDS */}
-        <div className="grid sm:grid-cols-3 gap-5">
+    {/* CARDS */}
+<div className="grid sm:grid-cols-3 gap-5">
+
+  {/* CARD 1 */}
+  <div className="hover:-translate-y-1 transition">
+    <div className="w-full aspect-square rounded-2xl overflow-hidden">
+      <img
+        src={cardCepat}
+        alt="Cepat dan Rapi"
+        className="w-full h-full object-cover"
+        draggable="false"
+      />
+    </div>
+  </div>
+
+  {/* CARD 2 */}
+  <div className="hover:-translate-y-1 transition">
+    <div className="w-full aspect-square rounded-2xl overflow-hidden">
+      <img
+        src={cardAlat}
+        alt="Alat Profesional"
+        className="w-full h-full object-cover"
+        draggable="false"
+      />
+    </div>
+  </div>
+
+  {/* CARD 3 */}
+  <div className="hover:-translate-y-1 transition">
+    <div className="w-full aspect-square rounded-2xl overflow-hidden">
+      <img
+        src={cardGaransi}
+        alt="Garansi Kepuasan"
+        className="w-full h-full object-cover"
+        draggable="false"
+      />
+    </div>
+  </div>
+
+</div>
 
 
-          {/* CARD */}
-          <div
-            className="rounded-2xl p-6 hover:-translate-y-1 transition"
-            style={{
-              background: "white",
-              border: "1px solid rgba(212,175,55,0.18)",
-              boxShadow: "0 10px 25px rgba(0,0,0,0.06)"
-            }}
-          >
-
-            <div
-              className="w-12 h-12 rounded-xl flex items-center justify-center mb-4"
-              style={{
-                background:
-                  "linear-gradient(135deg,#F7E7B5,#E2C878)"
-              }}
-            />
-
-            <h3 className="font-semibold mb-1">
-              Cepat & Rapi
-            </h3>
-
-            <p className="text-xs text-gray-500">
-              Layanan efisien tanpa mengurangi kualitas.
-            </p>
-
-          </div>
-
-
-
-          {/* CARD */}
-          <div
-            className="rounded-2xl p-6 hover:-translate-y-1 transition"
-            style={{
-              background: "white",
-              border: "1px solid rgba(212,175,55,0.18)",
-              boxShadow: "0 10px 25px rgba(0,0,0,0.06)"
-            }}
-          >
-
-            <div
-              className="w-12 h-12 rounded-xl flex items-center justify-center mb-4"
-              style={{
-                background:
-                  "linear-gradient(135deg,#F7E7B5,#E2C878)"
-              }}
-            />
-
-            <h3 className="font-semibold mb-1">
-              Alat Profesional
-            </h3>
-
-            <p className="text-xs text-gray-500">
-              Produk berkualitas premium.
-            </p>
-
-          </div>
-
-
-
-          {/* CARD */}
-          <div
-            className="rounded-2xl p-6 hover:-translate-y-1 transition"
-            style={{
-              background: "white",
-              border: "1px solid rgba(212,175,55,0.18)",
-              boxShadow: "0 10px 25px rgba(0,0,0,0.06)"
-            }}
-          >
-
-            <div
-              className="w-12 h-12 rounded-xl flex items-center justify-center mb-4"
-              style={{
-                background:
-                  "linear-gradient(135deg,#F7E7B5,#E2C878)"
-              }}
-            />
-
-            <h3 className="font-semibold mb-1">
-              Garansi Kepuasan
-            </h3>
-
-            <p className="text-xs text-gray-500">
-              Kami pastikan hasil terbaik.
-            </p>
-
-          </div>
-
-
-        </div>
-
-      </div>
-
+</div> {/* ← TAMBAHKAN INI UNTUK TUTUP LEFT */}
 
 
       {/* RIGHT */}
