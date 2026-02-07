@@ -111,7 +111,9 @@ export default function BookingForm({ preSelectedService, colors = defaultColors
         try {
           setLoadingSlots(true)
           const slots = await getAvailableTimeSlots(booking.date, booking.service)
-          setTimeSlots(slots || [])
+          // Filter hanya slot yang available (auto-hide penuh)
+          const availableSlots = (slots || []).filter(slot => slot.is_available)
+          setTimeSlots(availableSlots)
           setBooking(prev => ({ ...prev, time: '' })) // Reset selected time
         } catch (err) {
           console.error('Error fetching time slots:', err)
@@ -433,27 +435,20 @@ export default function BookingForm({ preSelectedService, colors = defaultColors
                     <button
                       key={slot.id}
                       type="button"
-                      disabled={!slot.is_available}
                       onClick={() => handleChange('time', slot.time_start)}
-                      className="p-3 text-sm rounded-xl transition-all"
+                      className="p-3 text-sm rounded-xl transition-all hover:scale-105"
                       style={{
                         backgroundColor: booking.time === slot.time_start 
                           ? colors.accent 
-                          : slot.is_available 
-                            ? colors.base 
-                            : 'rgba(46,64,87,0.1)',
+                          : colors.base,
                         color: booking.time === slot.time_start 
                           ? colors.white 
-                          : slot.is_available 
-                            ? colors.text 
-                            : colors.textLight,
+                          : colors.text,
                         border: `2px solid ${booking.time === slot.time_start ? colors.accent : 'rgba(46,64,87,0.1)'}`,
-                        cursor: slot.is_available ? 'pointer' : 'not-allowed',
-                        opacity: slot.is_available ? 1 : 0.6
+                        cursor: 'pointer'
                       }}
                     >
                       {slot.time_start}
-                      {!slot.is_available && <div className="text-xs">Penuh</div>}
                     </button>
                   ))}
                 </div>
@@ -465,7 +460,7 @@ export default function BookingForm({ preSelectedService, colors = defaultColors
                     color: colors.textPrimary
                   }}
                 >
-                  ℹ️ Tidak ada jadwal tersedia untuk tanggal ini. Pilih tanggal lain.
+                  ℹ️ Semua slot sudah penuh untuk tanggal ini. Pilih tanggal lain.
                 </p>
               )}
             </div>
